@@ -27,6 +27,34 @@ class FieldsRepository {
         ];
       });
 
+  /// One field with its device status. FieldDetailOut has the list item's fields except
+  /// `device_online` / `pump_running`, which come from the device object here.
+  Future<Result<FieldDetail>> detail(int fieldId) => guardRequest(() async {
+        final res = await _dio.get<Object?>('/fields/$fieldId');
+        final json = asJson(res.data);
+        final device = json.objOrNull('device');
+        final dto = FieldDto.fromJson({...json, 'device_online': device?['online'] ?? false});
+        return FieldDetail(
+            field: dto.toModel(), device: device == null ? null : DeviceStatusDto.fromJson(device).toModel());
+      });
+
+  /// Sends only [changes] (API names: `name`, `crop`, `sown_on`, `area_acre`, `location_name`,
+  /// `latitude` + `longitude` together; null clears the location values).
+  Future<Result<void>> update(int fieldId, Map<String, Object?> changes) => guardRequest(() async {
+        await _dio.patch<Object?>('/fields/$fieldId', data: changes);
+      });
+
+  /// Removes the field from the farmer's list. Its history is kept on the backend.
+  Future<Result<void>> remove(int fieldId) => guardRequest(() async {
+        await _dio.delete<Object?>('/fields/$fieldId');
+      });
+
+  /// Crop catalogue keys ("Cabbage", "GreenChilli").
+  Future<Result<List<String>>> crops() => guardRequest(() async {
+        final res = await _dio.get<Object?>('/crops');
+        return [for (final c in (asJson(res.data)['crops'] as List<dynamic>? ?? const [])) c as String];
+      });
+
   Future<Result<SensorReading>> sensorReading(int fieldId) => guardRequest(() async {
         final res = await _dio.get<Object?>('/fields/$fieldId/sensor-data');
         return SensorDataDto.fromJson(asJson(res.data)).toModel();

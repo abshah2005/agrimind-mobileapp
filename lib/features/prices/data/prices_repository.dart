@@ -18,11 +18,6 @@ class PricesRepository {
 
   final Dio _dio;
 
-  Future<Result<List<String>>> crops() => guardRequest(() async {
-        final res = await _dio.get<Object?>('/crops');
-        return [for (final c in (asJson(res.data)['crops'] as List<dynamic>? ?? const [])) c as String];
-      });
-
   Future<Result<PriceForecast>> forecast(String crop) => guardRequest(() async {
         final res = await _dio.get<Object?>('/predict-price', queryParameters: {'crop': crop});
         return PriceForecastDto.fromJson(asJson(res.data)).toModel();

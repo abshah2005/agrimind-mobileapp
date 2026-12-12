@@ -34,4 +34,30 @@ void main() {
     });
     test('required', () => expect(Validators.confirmPassword('', 'abcdefgh'), isNotNull));
   });
+
+  group('field details', () {
+    test('name', () {
+      expect(Validators.fieldName(' '), isNotNull);
+      expect(Validators.fieldName('a' * 81), isNotNull);
+      expect(Validators.fieldName('Canal plot'), isNull);
+    });
+    test('area', () {
+      expect(Validators.areaAcre('abc'), isNotNull);
+      expect(Validators.areaAcre('0'), isNotNull);
+      expect(Validators.areaAcre('1001'), isNotNull);
+      expect(Validators.areaAcre('2.5'), isNull);
+    });
+    test('location: both or neither, inside Pakistan', () {
+      expect(Validators.latitude('', ''), isNull);
+      expect(Validators.latitude('31.45', ''), isNull);
+      expect(Validators.longitude('', '31.45'), isNotNull);
+      expect(Validators.latitude('51.5', '74.2'), contains('Pakistan'));
+      expect(Validators.longitude('74.2', '31.45'), isNull);
+    });
+    test('amount', () {
+      expect(Validators.amount('50,000'), isNull);
+      expect(Validators.amount('0'), isNotNull);
+      expect(Validators.amount('x'), isNotNull);
+    });
+  });
 }

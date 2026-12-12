@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/ui/ui.dart';
 import '../../features/auth/auth.dart';
+import '../../features/fields/fields.dart';
 import '../../features/home/home.dart';
 import '../../features/irrigation/irrigation.dart';
 import '../../features/more/more.dart';
 import '../../features/prices/prices.dart';
 import '../../features/pump/pump.dart';
+import '../../features/quota/quota.dart';
 import '../shell/home_shell.dart';
 import 'app_pages.dart';
 
@@ -104,6 +106,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: MoreRoutes.passwordSegment,
                   pageBuilder: (_, s) => AppPages.sharedAxis(s, const ChangePasswordScreen(forced: false)),
+                ),
+                GoRoute(
+                  path: FieldsRoutes.myFieldSegment,
+                  pageBuilder: (_, s) => AppPages.sharedAxis(s, const MyFieldScreen()),
+                ),
+                GoRoute(
+                  path: QuotaRoutes.myQuotaSegment,
+                  pageBuilder: (_, s) => AppPages.sharedAxis(s, const MyQuotaScreen()),
                 ),
               ],
             ),

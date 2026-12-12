@@ -39,4 +39,6 @@ abstract final class AppIcons {
   static const IconData settings = Icons.settings_outlined;
   static const IconData signOut = Icons.logout_rounded;
   static const IconData sensor = Icons.sensors_rounded;
+  static const IconData location = Icons.my_location_rounded;
+  static const IconData external = Icons.open_in_new_rounded;
 }

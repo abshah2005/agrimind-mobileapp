@@ -33,6 +33,38 @@ class FakeFieldsRepository implements FieldsRepository {
         ),
       );
 
+  /// PATCH bodies sent, in order.
+  final List<Map<String, Object?>> updates = [];
+  final List<int> removed = [];
+
+  @override
+  Future<Result<FieldDetail>> detail(int fieldId) async {
+    final f = fields.firstWhere((f) => f.id == fieldId);
+    return Success(FieldDetail(
+      field: f,
+      device: f.deviceId == null
+          ? null
+          : DeviceStatus(deviceId: f.deviceId!, online: f.deviceOnline, lastSeenSecondsAgo: 4680),
+    ));
+  }
+
+  @override
+  Future<Result<void>> update(int fieldId, Map<String, Object?> changes) async {
+    updates.add(changes);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void>> remove(int fieldId) async {
+    removed.add(fieldId);
+    fields.removeWhere((f) => f.id == fieldId);
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<List<String>>> crops() async =>
+      const Success(['Cabbage', 'Cucumber', 'GreenChilli', 'Capsicum', 'Carrot']);
+
   @override
   Future<Result<List<FieldEvent>>> events(int fieldId, {int limit = 100}) async => Success(fieldEventsFixture);
 
@@ -131,10 +163,6 @@ class FakePricesRepository implements PricesRepository {
   final List<String> forecastsAsked = [];
 
   @override
-  Future<Result<List<String>>> crops() async =>
-      const Success(['Cabbage', 'Cucumber', 'GreenChilli', 'Capsicum', 'Carrot']);
-
-  @override
   Future<Result<PriceForecast>> forecast(String crop) async {
     forecastsAsked.add(crop);
     return Success(
@@ -169,6 +197,30 @@ class FakePricesRepository implements PricesRepository {
 class FakeQuotaRepository implements QuotaRepository {
   FakeQuotaRepository({this.fail = false});
   final bool fail;
+
+  @override
+  Future<Result<List<LedgerRecord>>> activity({int limit = 100}) async => Success([
+        LedgerRecord(
+          kind: LedgerKind.water,
+          time: DateTime.utc(2026, 12, 11, 11, 46),
+          detail: '397,100 L water use',
+          txHash: '0xabc1234567890def',
+          explorerLink: 'https://sepolia.etherscan.io/tx/0xabc1234567890def',
+        ),
+        for (var i = 0; i < 6; i++)
+          LedgerRecord(
+            kind: LedgerKind.water,
+            time: DateTime.utc(2026, 12, 10 - i, 10),
+            detail: '40$i,000 L water use',
+            txHash: '0x00000000000000$i',
+          ),
+        LedgerRecord(
+          kind: LedgerKind.quota,
+          time: DateTime.utc(2026, 12, 11, 10, 16),
+          detail: 'Quota for Rabi 2026-27: 9,000,000 L water, 450 kg fertilizer',
+          txHash: '0xfeedfeedfeedfeed',
+        ),
+      ]);
 
   @override
   Future<Result<SeasonQuota>> forFarmer(String farmerAddress) async =>

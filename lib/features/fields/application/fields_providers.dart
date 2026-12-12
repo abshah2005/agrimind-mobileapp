@@ -59,3 +59,19 @@ final fieldEventsProvider = FutureProvider.autoDispose.family<List<FieldEvent>, 
   ref.refreshEvery(AppConfig.livePollInterval * 2);
   return (await ref.watch(fieldsRepositoryProvider).events(fieldId)).getOrThrow();
 });
+
+/// One field with its sensor status, for My field.
+final fieldDetailProvider = FutureProvider.autoDispose.family<FieldDetail, int>((ref, fieldId) async {
+  return (await ref.watch(fieldsRepositoryProvider).detail(fieldId)).getOrThrow();
+});
+
+/// Crops in the catalogue. Fixed per backend version, so kept for the session.
+final cropsProvider = FutureProvider<List<String>>((ref) async {
+  return (await ref.watch(fieldsRepositoryProvider).crops()).getOrThrow();
+});
+
+/// "GreenChilli" → "Green chilli" (the API sends catalogue keys).
+String cropDisplayName(String key) {
+  final words = key.split(RegExp(r'(?<=[a-z])(?=[A-Z])'));
+  return [words.first, ...words.skip(1).map((w) => w.toLowerCase())].join(' ');
+}

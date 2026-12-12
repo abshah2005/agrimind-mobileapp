@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/prefs/local_prefs.dart';
 import '../../../core/ui/ui.dart';
+import '../../../core/format/fmt.dart';
 import '../../auth/auth.dart';
+import '../../fields/fields.dart';
+import '../../quota/quota.dart';
 import '../more_routes.dart';
 import 'widgets/menu_row.dart';
 import 'widgets/profile_card.dart';
@@ -49,6 +52,8 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
+    final field = ref.watch(selectedFieldProvider).value;
+    final quota = ref.watch(myQuotaProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     final platformDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     final isDark = themeMode == ThemeMode.dark || (themeMode == ThemeMode.system && platformDark);
@@ -61,6 +66,33 @@ class MoreScreen extends ConsumerWidget {
           if (user != null)
             ProfileCard(name: user.name, initials: user.initials, detail: user.shortAddress ?? user.username),
           SizedBox(height: context.space.s4),
+          if (user?.isFarmer ?? false) ...[
+            const SectionLabel('Farm'),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  MenuRow(
+                    icon: AppIcons.field,
+                    title: 'My field',
+                    subtitle: field?.name ?? 'No field yet',
+                    showChevron: true,
+                    onTap: field == null ? null : () => context.go(FieldsRoutes.myField),
+                  ),
+                  MenuRow(
+                    icon: AppIcons.quota,
+                    title: 'My quota',
+                    subtitle: quota == null || !quota.isSet
+                        ? 'Season water and fertilizer'
+                        : '${Fmt.litres(quota.water.remaining)} water left',
+                    showChevron: true,
+                    onTap: () => context.go(QuotaRoutes.myQuota),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: context.space.s4),
+          ],
           const SectionLabel('App'),
           AppCard(
             padding: EdgeInsets.zero,

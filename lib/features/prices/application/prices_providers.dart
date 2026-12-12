@@ -7,11 +7,6 @@ import '../models/price_backtest.dart';
 import '../models/price_forecast.dart';
 import '../models/price_history.dart';
 
-/// Crops with prices. Fixed per backend version, so kept for the session.
-final cropsProvider = FutureProvider<List<String>>((ref) async {
-  return (await ref.watch(pricesRepositoryProvider).crops()).getOrThrow();
-});
-
 /// Price outlook for a crop. Mandi prices change once a day, so this is cached while in use.
 final priceForecastProvider = FutureProvider.autoDispose.family<PriceForecast, String>((ref, crop) async {
   return (await ref.watch(pricesRepositoryProvider).forecast(crop)).getOrThrow();
@@ -47,9 +42,3 @@ final pickedCropProvider = NotifierProvider<SelectedCropController, String?>(Sel
 final selectedCropProvider = Provider<String>((ref) {
   return ref.watch(pickedCropProvider) ?? ref.watch(selectedFieldProvider).value?.crop ?? 'Cabbage';
 });
-
-/// "GreenChilli" → "Green chilli" (the API sends catalogue keys).
-String cropDisplayName(String key) {
-  final words = key.split(RegExp(r'(?<=[a-z])(?=[A-Z])'));
-  return [words.first, ...words.skip(1).map((w) => w.toLowerCase())].join(' ');
-}

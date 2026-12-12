@@ -23,6 +23,9 @@ dependencies:
   # Storage
   flutter_secure_storage: ^11.2.0 # session token (Android Keystore), never SharedPreferences
   shared_preferences: ^2.5.6      # device-local prefs only (theme, selected field)
+  # Device / platform
+  geolocator: ^14.0.1             # "Use my location" for a field (permission asked at first use)
+  url_launcher: ^6.3.3            # open ledger transactions in the block explorer
   # UI
   google_fonts: ^9.0.0            # Geist, bundled under assets/fonts (no runtime fetching)
   fl_chart: ^1.3.0                # charts

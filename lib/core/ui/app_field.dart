@@ -20,6 +20,11 @@ class AppField extends StatelessWidget {
     this.suffix,
     this.enabled = true,
     this.autofocus = false,
+    this.onChanged,
+    this.suffixText,
+    this.readOnly = false,
+    this.onTap,
+    this.helper,
   });
 
   final String label;
@@ -35,6 +40,17 @@ class AppField extends StatelessWidget {
   final Widget? suffix;
   final bool enabled;
   final bool autofocus;
+  final ValueChanged<String>? onChanged;
+
+  /// Unit shown inside the field ("acres", "L").
+  final String? suffixText;
+
+  /// For fields that open a picker instead of the keyboard (dates).
+  final bool readOnly;
+  final VoidCallback? onTap;
+
+  /// Hint under the field ("Day 52 of the season").
+  final String? helper;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +69,9 @@ class AppField extends StatelessWidget {
           obscureText: obscureText,
           enabled: enabled,
           autofocus: autofocus,
+          onChanged: onChanged,
+          readOnly: readOnly,
+          onTap: onTap,
           autocorrect: false,
           enableSuggestions: !obscureText,
           // 16 sp so Android does not zoom and text stays readable outdoors.
@@ -61,6 +80,10 @@ class AppField extends StatelessWidget {
             hintText: hint,
             prefixIcon: icon == null ? null : Icon(icon, size: context.shape.iconMd),
             suffixIcon: suffix,
+            suffixText: suffixText,
+            suffixStyle: context.type.body.copyWith(color: context.colors.textTertiary),
+            helperText: helper,
+            helperStyle: context.type.bodySm.copyWith(color: context.colors.textTertiary),
             // The label is the visible Text above; this keeps it in the accessibility tree
             // as the field's name without drawing a second label.
             semanticCounterText: '',

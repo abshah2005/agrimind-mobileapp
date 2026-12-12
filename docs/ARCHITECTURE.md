@@ -66,8 +66,15 @@ a quota that cannot be verified keeps the pump off (backend ADR-0010). The app c
 stop and switch to automatic mode in a sheet, allows one pump action at a time per field
 (`PumpActionsViewModel`), and words the backend's answer for the farmer (`describeStart`, `describeStop`).
 
-Feature dependencies stay one-way: `home → irrigation → pump → fertilizer → fields → auth`. The
+Feature dependencies stay one-way: `home → irrigation → pump → fertilizer → fields → auth`, and
+`quota → pump`, `prices → fields`. The crop catalogue lives in fields (My field and Prices both use it). The
 irrigation advice is passed into the pump's start flow as a `PumpPlan` rather than read by the pump.
+
+## Device permissions
+
+Location is asked for only when the farmer taps "Use my location" (`core/location/location_service.dart`).
+A refusal becomes `PermissionDeniedException`; a permanent one offers the phone settings. Nothing is
+requested on launch.
 
 ## Times and units
 

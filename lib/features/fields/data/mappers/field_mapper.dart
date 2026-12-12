@@ -18,7 +18,14 @@ extension FieldDtoMapper on FieldDto {
         deviceOnline: deviceOnline,
         deviceId: deviceId,
         locationName: locationName,
+        latitude: latitude,
+        longitude: longitude,
       );
+}
+
+extension DeviceStatusDtoMapper on DeviceStatusDto {
+  DeviceStatus toModel() =>
+      DeviceStatus(deviceId: deviceId, online: online, lastSeenSecondsAgo: lastSeenSecAgo, label: label);
 }
 
 extension SensorDataDtoMapper on SensorDataDto {

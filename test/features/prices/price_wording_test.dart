@@ -1,4 +1,5 @@
 import 'package:agrimind/core/ui/tone.dart';
+import 'package:agrimind/features/fields/fields.dart';
 import 'package:agrimind/features/prices/application/price_wording.dart';
 import 'package:agrimind/features/prices/prices.dart';
 import 'package:flutter_test/flutter_test.dart';

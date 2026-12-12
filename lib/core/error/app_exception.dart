@@ -85,6 +85,15 @@ final class OperationCancelledException extends AppException {
   const OperationCancelledException() : super('Cancelled', code: 'CANCELLED');
 }
 
+/// A phone permission (location, notifications) was refused. [isPermanent]: the farmer chose
+/// "Don't ask again", so only the system settings can turn it back on.
+final class PermissionDeniedException extends AppException {
+  const PermissionDeniedException(super.message, {required this.permissionLabel, this.isPermanent = false})
+      : super(code: 'PERMISSION_DENIED');
+  final String permissionLabel;
+  final bool isPermanent;
+}
+
 final class UnknownException extends AppException {
   const UnknownException([super.message = 'We received an unexpected response.', this.cause]) : super(code: 'UNKNOWN');
   final Object? cause;

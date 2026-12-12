@@ -3,8 +3,6 @@ library;
 
 export 'application/prices_providers.dart'
     show
-        cropDisplayName,
-        cropsProvider,
         pickedCropProvider,
         priceBacktestProvider,
         priceForecastProvider,

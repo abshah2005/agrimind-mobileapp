@@ -16,6 +16,8 @@ class FieldDto {
     required this.isActive,
     this.deviceId,
     this.locationName,
+    this.latitude,
+    this.longitude,
   });
 
   factory FieldDto.fromJson(Json json) => FieldDto(
@@ -32,6 +34,8 @@ class FieldDto {
         isActive: json.boolOrNull('is_active') ?? true,
         deviceId: json.strOrNull('device_id'),
         locationName: json.strOrNull('location_name'),
+        latitude: json.dblOrNull('latitude'),
+        longitude: json.dblOrNull('longitude'),
       );
 
   final int id;
@@ -47,6 +51,25 @@ class FieldDto {
   final bool isActive;
   final String? deviceId;
   final String? locationName;
+  final double? latitude;
+  final double? longitude;
+}
+
+/// Wire format of `DeviceStatusOut` (inside FieldDetailOut).
+class DeviceStatusDto {
+  const DeviceStatusDto({required this.deviceId, required this.online, this.lastSeenSecAgo, this.label});
+
+  factory DeviceStatusDto.fromJson(Json json) => DeviceStatusDto(
+        deviceId: json.str('device_id'),
+        online: json.boolOrNull('online') ?? false,
+        lastSeenSecAgo: json.dblOrNull('last_seen_sec_ago'),
+        label: json.strOrNull('label'),
+      );
+
+  final String deviceId;
+  final bool online;
+  final double? lastSeenSecAgo;
+  final String? label;
 }
 
 /// Wire format of `SensorDataOut` (GET /fields/{id}/sensor-data).

@@ -7,9 +7,10 @@ import '../../../quota/quota.dart';
 
 /// "Season quota" card (design: M-Home): water and fertilizer left, with use bars.
 class QuotaCard extends StatelessWidget {
-  const QuotaCard({super.key, required this.quota});
+  const QuotaCard({super.key, required this.quota, this.onOpen});
 
   final SeasonQuota quota;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,11 @@ class QuotaCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CardHeader(title: 'Season quota', subtitle: quota.seasonLabel.isEmpty ? null : quota.seasonLabel),
+          CardHeader(
+            title: 'Season quota',
+            subtitle: quota.seasonLabel.isEmpty ? null : quota.seasonLabel,
+            trailing: onOpen == null ? null : TextAction(label: 'My quota', onTap: onOpen!),
+          ),
           SizedBox(height: context.space.s3),
           _UsageRow(
             label: 'Water',

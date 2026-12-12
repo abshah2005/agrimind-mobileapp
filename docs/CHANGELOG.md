@@ -40,3 +40,14 @@
   "price stays the same"; "Updated today, 15:16" from the backend's last market sync.
 - Home's price links open Prices on the field's crop.
 - Shared PickerPill for the field and crop selectors.
+- My field (M-Field, More → My field): name, crop (sheet), sowing date (date picker, with the crop
+  day), size; village or town, "Use my location" (location permission asked only on tap) and
+  latitude/longitude checked to be inside Pakistan; sensor id, online state, last reading and
+  reconnect help; remove field with confirmation. Only changed values are sent; a sticky bar offers
+  Discard / Save, and leaving with unsaved changes asks first. Advice, forecast and fertilizer follow
+  the new details.
+- My quota (M-Quota, More → My quota and Home's quota card): water and fertilizer left, "about N more
+  waterings at your average", check an amount (fits or over, what is left, mm on the field and
+  pumping time), chain records with filter, show all and a link to the block explorer.
+- More: a Farm section with My field and My quota.
+- New plugins: geolocator (location), url_launcher (block explorer links).

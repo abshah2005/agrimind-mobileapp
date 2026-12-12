@@ -25,6 +25,8 @@ class Field {
     required this.deviceOnline,
     this.deviceId,
     this.locationName,
+    this.latitude,
+    this.longitude,
   });
 
   final int id;
@@ -45,6 +47,12 @@ class Field {
   final String? deviceId;
   final bool deviceOnline;
   final String? locationName;
+
+  /// Field location; null = not set (the default region's weather is used).
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasLocation => latitude != null && longitude != null;
 
   bool get hasDevice => deviceId != null;
 
@@ -71,9 +79,32 @@ class Field {
       other.pumpRunning == pumpRunning &&
       other.deviceId == deviceId &&
       other.deviceOnline == deviceOnline &&
-      other.locationName == locationName;
+      other.locationName == locationName &&
+      other.sownOn == sownOn &&
+      other.latitude == latitude &&
+      other.longitude == longitude;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, crop, cropDay, areaAcre, pumpMode, pumpRunning, deviceId, deviceOnline, locationName);
+  int get hashCode => Object.hash(id, name, crop, cropDay, areaAcre, pumpMode, pumpRunning, deviceId, deviceOnline,
+      locationName, sownOn, latitude, longitude);
+}
+
+/// A field's sensor node as the backend sees it.
+@immutable
+class DeviceStatus {
+  const DeviceStatus({required this.deviceId, required this.online, this.lastSeenSecondsAgo, this.label});
+
+  final String deviceId;
+  final bool online;
+  final double? lastSeenSecondsAgo;
+  final String? label;
+}
+
+/// One field with its sensor's live status (GET /fields/{id}).
+@immutable
+class FieldDetail {
+  const FieldDetail({required this.field, this.device});
+
+  final Field field;
+  final DeviceStatus? device;
 }
