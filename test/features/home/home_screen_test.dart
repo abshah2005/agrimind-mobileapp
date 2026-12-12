@@ -1,5 +1,4 @@
 import 'package:agrimind/features/auth/auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -67,13 +66,5 @@ void main() {
     expect(find.text('Irrigate 40 mm'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('quota ledger cannot be reached'), 300);
     expect(find.textContaining('quota ledger cannot be reached'), findsOneWidget);
-  });
-
-  testWidgets('Start irrigation goes to the Pump tab', (tester) async {
-    await pumpApp(tester, session: const Authenticated(demoFarmer));
-    await tester.tap(find.text('Start irrigation'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Pump'), findsNothing);
-    expect(find.text('Coming soon'), findsOneWidget);
   });
 }

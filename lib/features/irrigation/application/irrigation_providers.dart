@@ -5,6 +5,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/error/result.dart';
 import '../../../core/prefs/local_prefs.dart';
 import '../../../core/time/day_key.dart';
+import '../../fields/fields.dart';
 import '../data/irrigation_repository.dart';
 import '../models/irrigation_advice.dart';
 import '../models/policy_result.dart';
@@ -29,10 +30,13 @@ final fieldWeatherProvider = FutureProvider.autoDispose.family<WeatherForecast, 
   return (await ref.watch(irrigationRepositoryProvider).weather(fieldId)).getOrThrow();
 });
 
-/// Recent pump starts for a field (chart "Watered" marks).
-final pumpStartsProvider = FutureProvider.autoDispose.family<List<DateTime>, int>((ref, fieldId) async {
-  ref.refreshEvery(AppConfig.livePollInterval * 4);
-  return (await ref.watch(irrigationRepositoryProvider).pumpStarts(fieldId)).getOrThrow();
+/// When the field's pump started recently (chart "Watered" marks), from the shared field events.
+final pumpStartsProvider = Provider.autoDispose.family<List<DateTime>, int>((ref, fieldId) {
+  final events = ref.watch(fieldEventsProvider(fieldId)).value ?? const <FieldEvent>[];
+  return [
+    for (final e in events)
+      if (e.kind == 'start' && !(e.run?.cancelled ?? false)) e.time
+  ];
 });
 
 /// Policy comparison. Changes only when models are retrained, so it is kept for the session.

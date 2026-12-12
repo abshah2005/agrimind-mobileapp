@@ -3,7 +3,9 @@ import 'package:agrimind/core/connectivity/connectivity_provider.dart';
 import 'package:agrimind/core/prefs/local_prefs.dart';
 import 'package:agrimind/core/time/day_key.dart';
 import 'package:agrimind/features/auth/auth.dart';
+import 'package:agrimind/features/fertilizer/fertilizer.dart';
 import 'package:agrimind/features/fields/fields.dart';
+import 'package:agrimind/features/pump/pump.dart';
 import 'package:agrimind/features/irrigation/irrigation.dart';
 import 'package:agrimind/features/prices/prices.dart';
 import 'package:agrimind/features/quota/quota.dart';
@@ -43,6 +45,7 @@ Future<void> pumpApp(
   FieldsRepository? fieldsRepository,
   QuotaRepository? quotaRepository,
   IrrigationRepository? irrigationRepository,
+  PumpRepository? pumpRepository,
   DateTime? now,
   List<Override> overrides = const [],
 }) async {
@@ -64,6 +67,8 @@ Future<void> pumpApp(
         pricesRepositoryProvider.overrideWithValue(FakePricesRepository()),
         quotaRepositoryProvider.overrideWithValue(quotaRepository ?? FakeQuotaRepository()),
         if (now != null) clockProvider.overrideWithValue(() => now),
+        pumpRepositoryProvider.overrideWithValue(pumpRepository ?? FakePumpRepository()),
+        fertilizerRepositoryProvider.overrideWithValue(FakeFertilizerRepository()),
         ...overrides,
       ],
       retry: (_, __) => null,

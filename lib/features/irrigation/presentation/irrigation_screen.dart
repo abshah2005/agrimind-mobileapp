@@ -28,7 +28,7 @@ class IrrigationScreen extends ConsumerWidget {
       ref.invalidate(irrigationAdviceProvider(field.id));
       ref.invalidate(sensorReadingProvider(field.id));
       ref.invalidate(fieldWeatherProvider(field.id));
-      ref.invalidate(pumpStartsProvider(field.id));
+      ref.invalidate(fieldEventsProvider(field.id));
       for (final h in _MoistureHistoryCard.ranges) {
         ref.invalidate(sensorHistoryProvider((fieldId: field.id, hours: h.$1)));
       }
@@ -88,8 +88,15 @@ class _IrrigationBody extends ConsumerWidget {
               areaAcre: field.areaAcre,
               timeLabel: value.readingTime == null ? null : PkTime.hm(value.readingTime!),
               skipped: skipped,
-              // Phase 4 replaces this with the pump confirmation sheet.
-              onStart: () => context.go(PumpRoutes.root),
+              onStart: () async {
+                final started = await confirmAndStartPump(
+                  context,
+                  ref,
+                  field,
+                  plan: (waterMm: value.waterMm, litres: value.waterLitres),
+                );
+                if (started && context.mounted) context.go(PumpRoutes.root);
+              },
               onSkipChanged: (v) => ref.read(skipTodayProvider(field.id).notifier).set(v),
             ),
           AsyncError(:final error) => AppCard(
@@ -179,7 +186,7 @@ class _MoistureHistoryCardState extends ConsumerState<_MoistureHistoryCard> {
   Widget build(BuildContext context) {
     final id = widget.field.id;
     final history = ref.watch(sensorHistoryProvider((fieldId: id, hours: _hours)));
-    final starts = ref.watch(pumpStartsProvider(id)).value ?? const <DateTime>[];
+    final starts = ref.watch(pumpStartsProvider(id));
     final last = history.value?.points.lastOrNull;
     final c = context.colors;
 

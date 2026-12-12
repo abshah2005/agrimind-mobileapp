@@ -94,3 +94,56 @@ class SensorHistoryDto {
   final List<({DateTime time, double moisture, String source})> points;
   final bool simulated;
 }
+
+/// Wire format of `EventOut` (GET /fields/{id}/events).
+class FieldEventDto {
+  const FieldEventDto({
+    required this.id,
+    required this.ts,
+    required this.kind,
+    required this.detail,
+    this.actor,
+    this.litres,
+    this.txHash,
+    this.run,
+  });
+
+  factory FieldEventDto.fromJson(Json json) {
+    final run = json.objOrNull('run');
+    return FieldEventDto(
+      id: json.integer('id'),
+      ts: json.dateTime('ts'),
+      kind: json.str('kind'),
+      detail: json.strOrNull('detail') ?? '',
+      actor: json.strOrNull('actor'),
+      litres: json.intOrNull('litres'),
+      txHash: json.strOrNull('tx_hash'),
+      run: run == null
+          ? null
+          : (
+              status: run.str('status'),
+              trigger: run.strOrNull('trigger'),
+              target: run.strOrNull('target'),
+              startedAt: run.dateTime('started_at'),
+              endedAt: run.dateTimeOrNull('ended_at'),
+              ledgerStatus: run.strOrNull('ledger_status'),
+            ),
+    );
+  }
+
+  final int id;
+  final DateTime ts;
+  final String kind;
+  final String detail;
+  final String? actor;
+  final int? litres;
+  final String? txHash;
+  final ({
+    String status,
+    String? trigger,
+    String? target,
+    DateTime startedAt,
+    DateTime? endedAt,
+    String? ledgerStatus,
+  })? run;
+}

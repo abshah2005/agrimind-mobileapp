@@ -1,6 +1,8 @@
 import 'package:agrimind/core/error/app_exception.dart';
 import 'package:agrimind/core/error/result.dart';
+import 'package:agrimind/features/fertilizer/fertilizer.dart';
 import 'package:agrimind/features/fields/fields.dart';
+import 'package:agrimind/features/pump/pump.dart';
 import 'package:agrimind/features/irrigation/irrigation.dart';
 import 'package:agrimind/features/prices/prices.dart';
 import 'package:agrimind/features/quota/quota.dart';
@@ -32,6 +34,9 @@ class FakeFieldsRepository implements FieldsRepository {
       );
 
   @override
+  Future<Result<List<FieldEvent>>> events(int fieldId, {int limit = 100}) async => Success(fieldEventsFixture);
+
+  @override
   Future<Result<SensorHistory>> sensorHistory(int fieldId, {int hours = 24}) async => Success(
         SensorHistory(
           hours: hours,
@@ -44,6 +49,47 @@ class FakeFieldsRepository implements FieldsRepository {
       );
 }
 
+final fieldEventsFixture = <FieldEvent>[
+  FieldEvent(
+    id: 3,
+    time: DateTime.utc(2026, 12, 11, 11, 16),
+    kind: 'mode',
+    detail: 'Pump mode set to manual',
+    actor: 'ali.raza',
+  ),
+  FieldEvent(
+    id: 2,
+    time: DateTime.utc(2026, 12, 10, 8, 59),
+    kind: 'stop',
+    detail: 'Pump stopped',
+    litres: 403950,
+    run: EventRun(
+      status: 'completed',
+      trigger: RunTrigger.auto,
+      simulated: true,
+      startedAt: DateTime.utc(2026, 12, 10, 4, 30),
+      endedAt: DateTime.utc(2026, 12, 10, 8, 59),
+      ledgerStatus: LedgerStatus.pending,
+    ),
+  ),
+  FieldEvent(
+    id: 1,
+    time: DateTime.utc(2026, 12, 10, 4, 30),
+    kind: 'start',
+    detail: 'Pump started',
+    actor: 'system',
+    litres: 403950,
+    run: EventRun(
+      status: 'completed',
+      trigger: RunTrigger.auto,
+      simulated: true,
+      startedAt: DateTime.utc(2026, 12, 10, 4, 30),
+      endedAt: DateTime.utc(2026, 12, 10, 8, 59),
+      ledgerStatus: LedgerStatus.pending,
+    ),
+  ),
+];
+
 class FakeIrrigationRepository implements IrrigationRepository {
   /// What-if moistures asked for, in order.
   final List<double> whatIfAsked = [];
@@ -55,9 +101,6 @@ class FakeIrrigationRepository implements IrrigationRepository {
     final dry = whatIfMoisture < 25;
     return Success(fx.advice(irrigate: dry, moisture: whatIfMoisture, mm: (25 - whatIfMoisture) * 5));
   }
-
-  @override
-  Future<Result<List<DateTime>>> pumpStarts(int fieldId) async => Success([DateTime.utc(2026, 12, 11, 4)]);
 
   @override
   Future<Result<List<PolicyResult>>> policyResults() async => const Success([
@@ -96,4 +139,120 @@ class FakeQuotaRepository implements QuotaRepository {
   @override
   Future<Result<SeasonQuota>> forFarmer(String farmerAddress) async =>
       fail ? const Failure(ServerException('Ledger unreachable', 503)) : const Success(fx.quota);
+}
+
+/// A pump that behaves like the backend: start may be refused, a started run can be stopped.
+class FakePumpRepository implements PumpRepository {
+  FakePumpRepository({this.refuseWith});
+
+  /// When set, start answers "not started" with this decision.
+  final DecisionAction? refuseWith;
+  bool running = false;
+  PumpMode mode = PumpMode.manual;
+  final List<String> calls = [];
+
+  PumpDecision _decision(DecisionAction a) => PumpDecision(
+        action: a,
+        reason: switch (a) {
+          DecisionAction.skip => 'Soil moisture is 37%, above the 25% trigger.',
+          DecisionAction.blockedQuota => 'The season water quota is used up.',
+          DecisionAction.blockedQuotaUnverified => 'The quota ledger could not be read.',
+          DecisionAction.start => 'Soil is dry.',
+        },
+        litres: a == DecisionAction.start ? 133835 : 0,
+        waterMm: a == DecisionAction.start ? 13.2 : 0,
+        soilMoisture: 23,
+        time: DateTime.utc(2026, 12, 11, 11, 27),
+      );
+
+  PumpStatus get _status => PumpStatus(
+        fieldId: 1,
+        mode: mode,
+        running: running,
+        litresPerMinute: 1500,
+        plannedLitres: running ? 133835 : 0,
+        deviceOnline: false,
+        hasDevice: true,
+        stopRequested: false,
+        ledgerPending: 0,
+        runStatus: running ? 'running' : null,
+        startedAt: running ? DateTime.utc(2026, 12, 11, 11, 30) : null,
+        elapsedMinutes: running ? 30 : null,
+        trigger: running ? RunTrigger.manual : null,
+        lastDecision: _decision(DecisionAction.skip),
+      );
+
+  @override
+  Future<Result<PumpStatus>> status(int fieldId) async => Success(_status);
+
+  @override
+  Future<Result<PumpStatus>> setMode(int fieldId, PumpMode m) async {
+    calls.add('mode:${m.name}');
+    mode = m;
+    return Success(_status);
+  }
+
+  @override
+  Future<Result<PumpActionResult>> checkNow(int fieldId) async {
+    calls.add('check');
+    return Success(PumpActionResult(acted: false, decision: _decision(DecisionAction.skip)));
+  }
+
+  @override
+  Future<Result<PumpActionResult>> start(int fieldId) async {
+    calls.add('start');
+    if (refuseWith != null) return Success(PumpActionResult(acted: false, decision: _decision(refuseWith!)));
+    running = true;
+    return Success(PumpActionResult(acted: true, decision: _decision(DecisionAction.start)));
+  }
+
+  @override
+  Future<Result<PumpStopResult>> stop(int fieldId) async {
+    calls.add('stop');
+    running = false;
+    return const Success(PumpStopResult(waitingForDevice: false, litres: 45000, ledgerStatus: LedgerStatus.recorded));
+  }
+}
+
+class FakeFertilizerRepository implements FertilizerRepository {
+  @override
+  Future<Result<FertilizerPlan>> plan({
+    required String crop,
+    required int cropDay,
+    required double areaAcre,
+    String? farmerAddress,
+  }) async =>
+      const Success(FertilizerPlan(
+        crop: 'Cabbage',
+        cropDay: 52,
+        areaAcre: 2.5,
+        nitrogenPerAcre: 50,
+        phosphorusPerAcre: 25,
+        potassiumPerAcre: 25,
+        seasonTotalKg: 763,
+        source: 'Based on the PAU vegetable package. Confirm with a local agriculture officer before use.',
+        stages: [
+          FertilizerStage(
+            name: 'Basal, before transplanting',
+            day: 0,
+            daysLeft: 0,
+            status: StageStatus.past,
+            ureaKg: 138,
+            sspKg: 388,
+            mopKg: 100,
+            totalKg: 625,
+          ),
+          FertilizerStage(
+            name: 'Top dressing',
+            day: 28,
+            daysLeft: 0,
+            status: StageStatus.past,
+            ureaKg: 138,
+            sspKg: 0,
+            mopKg: 0,
+            totalKg: 138,
+          ),
+        ],
+        quota: FertilizerQuotaCheck(remainingKg: 450, quotaKg: 600, seasonWithinQuota: true),
+      ));
 }

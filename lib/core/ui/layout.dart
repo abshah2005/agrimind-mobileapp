@@ -60,7 +60,7 @@ class AppScreen extends StatelessWidget {
       );
     }
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: context.colors.canvas,
       body: SafeArea(
         bottom: false,
@@ -92,6 +92,9 @@ class AppScreen extends StatelessWidget {
               ),
             ),
     );
+    // With a sticky action bar, snackbars from this screen float above the bar instead of
+    // over it (the shell's messenger would cover Stop / Save for a few seconds).
+    return bottom == null ? scaffold : ScaffoldMessenger(child: scaffold);
   }
 }
 

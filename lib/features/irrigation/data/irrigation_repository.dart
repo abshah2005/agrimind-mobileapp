@@ -30,15 +30,6 @@ class IrrigationRepository {
         return WeatherDto.fromJson(asJson(res.data)).toModel();
       });
 
-  /// When the field's pump started recently (pump `start` events), for the "Watered" marks.
-  Future<Result<List<DateTime>>> pumpStarts(int fieldId) => guardRequest(() async {
-        final res = await _dio.get<Object?>('/fields/$fieldId/events', queryParameters: {'limit': 100});
-        return [
-          for (final e in asJson(res.data).objList('items'))
-            if (e.strOrNull('kind') == 'start') e.dateTime('ts'),
-        ];
-      });
-
   /// Simulated-season comparison of the irrigation policies (model, rule, fixed schedule).
   Future<Result<List<PolicyResult>>> policyResults() => guardRequest(() async {
         final res = await _dio.get<Object?>('/model-results');

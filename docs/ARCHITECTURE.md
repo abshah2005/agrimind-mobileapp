@@ -58,6 +58,17 @@ Tokens are the "AgriMind UI" design system from the design canvas (`project/ds/a
   confirmations as bottom sheets (never dropdown menus or alert dialogs), outlined cards with no
   elevation, text scaling capped at 1.3×.
 
+## Pump safety
+
+The app never decides whether the pump may run. `POST /fields/{id}/pump/start` runs the same decision
+as automation (soil moisture, weather, crop stage, quota) and may answer "not started" with the reason;
+a quota that cannot be verified keeps the pump off (backend ADR-0010). The app confirms every start,
+stop and switch to automatic mode in a sheet, allows one pump action at a time per field
+(`PumpActionsViewModel`), and words the backend's answer for the farmer (`describeStart`, `describeStop`).
+
+Feature dependencies stay one-way: `home → irrigation → pump → fertilizer → fields → auth`. The
+irrigation advice is passed into the pump's start flow as a `PumpPlan` rather than read by the pump.
+
 ## Times and units
 
 The API sends UTC instants and `yyyy-MM-dd` dates; the app shows Pakistan time (UTC+5, no DST).

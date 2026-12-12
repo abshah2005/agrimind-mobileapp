@@ -23,3 +23,13 @@
   tiles; soil moisture history for 1 h / 24 h / 7 days with the trigger line and pump-start marks;
   what-if slider (asks the backend on release); 7-day forecast; policy comparison.
 - Shared segmented control; the moisture chart moved to the fields feature for reuse.
+- Pump (M-Pump): pump, sensor and mode card; Manual / Automatic (turning automation on is confirmed);
+  the active run with progress and time left; ledger records still pending; latest check with
+  Check now; pump history in plain words (start, stop with duration and litres, ledger state, mode
+  changes, blocks). Sticky Stop / Start pump bar; both actions are confirmed in a sheet. The backend
+  decides every start (soil, weather, quota) and the app explains a refusal instead of hiding it.
+- "Start irrigation" on Home and Irrigation opens the same start confirmation, then the Pump tab.
+- Fertilizer (M-Fert, a tab of the Pump screen): nutrients per acre, next dose, fertilizer quota
+  left, dose schedule for the whole field with dates from the sowing day, season total and source.
+- Field events are shared: pump history and the irrigation chart's watered marks use one request.
+- Screens with a sticky action bar show snackbars above the bar instead of over it.

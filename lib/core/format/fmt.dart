@@ -29,5 +29,15 @@ abstract final class Fmt {
   /// "Rs 9,250".
   static String rupees(num value) => 'Rs ${grouped(value)}';
 
+  /// 4 h 29 min · 12 min · under a minute.
+  static String duration(Duration d) {
+    final minutes = d.inMinutes;
+    if (minutes < 1) return 'under a minute';
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    if (h == 0) return '$m min';
+    return m == 0 ? '$h h' : '$h h $m min';
+  }
+
   static String _trim(String s) => s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
 }

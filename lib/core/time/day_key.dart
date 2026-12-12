@@ -90,6 +90,9 @@ abstract final class PkTime {
     final t = of(instant);
     return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   }
+
+  /// "11 Dec, 16:16".
+  static String dayTime(DateTime instant) => '${DayKey.ofInstant(instant).shortLabel}, ${hm(instant)}';
 }
 
 /// Injectable clock so tests can pin "now".

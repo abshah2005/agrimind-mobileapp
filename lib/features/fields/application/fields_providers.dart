@@ -7,6 +7,7 @@ import '../../../core/prefs/local_prefs.dart';
 import '../../auth/auth.dart';
 import '../data/fields_repository.dart';
 import '../models/field.dart';
+import '../models/field_event.dart';
 import '../models/sensor_reading.dart';
 
 /// The signed-in user's active fields. Empty while signed out.
@@ -51,4 +52,10 @@ final sensorHistoryProvider =
     FutureProvider.autoDispose.family<SensorHistory, ({int fieldId, int hours})>((ref, args) async {
   ref.refreshEvery(AppConfig.livePollInterval * 4);
   return (await ref.watch(fieldsRepositoryProvider).sensorHistory(args.fieldId, hours: args.hours)).getOrThrow();
+});
+
+/// A field's recent events (pump history, watered marks). One request shared by every screen.
+final fieldEventsProvider = FutureProvider.autoDispose.family<List<FieldEvent>, int>((ref, fieldId) async {
+  ref.refreshEvery(AppConfig.livePollInterval * 2);
+  return (await ref.watch(fieldsRepositoryProvider).events(fieldId)).getOrThrow();
 });

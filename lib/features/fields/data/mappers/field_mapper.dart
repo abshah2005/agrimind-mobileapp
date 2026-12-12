@@ -1,5 +1,6 @@
 import '../../../../core/time/day_key.dart';
 import '../../models/field.dart';
+import '../../models/field_event.dart';
 import '../../models/sensor_reading.dart';
 import '../dto/field_dto.dart';
 
@@ -39,4 +40,29 @@ extension SensorHistoryDtoMapper on SensorHistoryDto {
           for (final p in points) SensorPoint(time: p.time, moisture: p.moisture, simulated: p.source != 'esp32'),
         ],
       );
+}
+
+extension FieldEventDtoMapper on FieldEventDto {
+  FieldEvent toModel() {
+    final r = run;
+    return FieldEvent(
+      id: id,
+      time: ts,
+      kind: kind,
+      detail: detail,
+      actor: actor,
+      litres: litres,
+      txHash: txHash,
+      run: r == null
+          ? null
+          : EventRun(
+              status: r.status,
+              trigger: RunTrigger.parse(r.trigger),
+              simulated: r.target == 'simulated',
+              startedAt: r.startedAt,
+              endedAt: r.endedAt,
+              ledgerStatus: LedgerStatus.parse(r.ledgerStatus),
+            ),
+    );
+  }
 }

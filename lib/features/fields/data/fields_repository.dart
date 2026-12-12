@@ -6,6 +6,7 @@ import '../../../core/error/result.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/network/json.dart';
 import '../models/field.dart';
+import '../models/field_event.dart';
 import '../models/sensor_reading.dart';
 import 'dto/field_dto.dart';
 import 'mappers/field_mapper.dart';
@@ -34,6 +35,15 @@ class FieldsRepository {
   Future<Result<SensorHistory>> sensorHistory(int fieldId, {int hours = 24}) => guardRequest(() async {
         final res = await _dio.get<Object?>('/fields/$fieldId/sensor-history', queryParameters: {'hours': hours});
         return SensorHistoryDto.fromJson(asJson(res.data)).toModel();
+      });
+
+  /// Recent events, newest first. Field edits (kind `field`) are left out: they are not farm activity.
+  Future<Result<List<FieldEvent>>> events(int fieldId, {int limit = 100}) => guardRequest(() async {
+        final res = await _dio.get<Object?>('/fields/$fieldId/events', queryParameters: {'limit': limit});
+        return [
+          for (final e in asJson(res.data).objList('items'))
+            if (FieldEventDto.fromJson(e) case final dto when dto.kind != 'field') dto.toModel(),
+        ];
       });
 }
 

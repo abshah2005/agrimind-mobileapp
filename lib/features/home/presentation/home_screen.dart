@@ -73,10 +73,12 @@ class _FieldDashboard extends ConsumerWidget {
 
   final Field field;
 
-  void _onAction(BuildContext context, TodayAction action) {
+  Future<void> _onAction(BuildContext context, WidgetRef ref, TodayAction action, IrrigationAdvice? advice) async {
     switch (action) {
       case TodayAction.startIrrigation:
-        context.go(PumpRoutes.root);
+        final plan = advice == null ? null : (waterMm: advice.waterMm, litres: advice.waterLitres);
+        final started = await confirmAndStartPump(context, ref, field, plan: plan);
+        if (started && context.mounted) context.go(PumpRoutes.root);
       case TodayAction.seePrices:
         context.go(PricesRoutes.root);
       case TodayAction.sensorHelp:
@@ -107,7 +109,7 @@ class _FieldDashboard extends ConsumerWidget {
           tasks: tasks,
           updatedLabel: updated == null ? null : 'Updated ${PkTime.hm(updated)}',
           loading: advice.isLoading || forecast.isLoading,
-          onAction: (a) => _onAction(context, a),
+          onAction: (a) => _onAction(context, ref, a, advice.value),
         ),
         _StatsGrid(reading: reading, weather: weather),
         _MoistureCard(field: field),
