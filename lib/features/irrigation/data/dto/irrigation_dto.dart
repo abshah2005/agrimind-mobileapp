@@ -2,28 +2,53 @@ import '../../../../core/network/json.dart';
 
 /// Wire format of `FieldIrrigationAdviceOut` (GET /fields/{id}/irrigation-advice).
 class IrrigationAdviceDto {
-  const IrrigationAdviceDto(this.json);
+  const IrrigationAdviceDto({
+    required this.fieldId,
+    required this.irrigate,
+    required this.waterMm,
+    required this.waterLitres,
+    required this.reason,
+    required this.reasonCode,
+    required this.method,
+    required this.soilMoisture,
+    required this.rainTodayMm,
+    required this.rainTomorrowMm,
+    this.sensorSimulated,
+    this.sensorTimestamp,
+  });
 
   factory IrrigationAdviceDto.fromJson(Json json) {
-    // Validate the required shape up front so a drifted response fails in the repository.
-    json.integer('field_id');
-    json.boolean('irrigate');
-    json.dbl('water_mm');
-    json.obj('inputs');
-    return IrrigationAdviceDto(json);
+    final inputs = json.obj('inputs');
+    // Left out for what-if requests.
+    final sensor = json.objOrNull('sensor');
+    return IrrigationAdviceDto(
+      fieldId: json.integer('field_id'),
+      irrigate: json.boolean('irrigate'),
+      waterMm: json.dbl('water_mm'),
+      waterLitres: json.intOrNull('water_litres') ?? 0,
+      reason: json.strOrNull('reason') ?? '',
+      reasonCode: json.strOrNull('reason_code') ?? '',
+      method: json.strOrNull('method') ?? 'rule',
+      soilMoisture: inputs.dbl('soil_moisture'),
+      rainTodayMm: inputs.dblOrNull('rain_today_mm') ?? 0,
+      rainTomorrowMm: inputs.dblOrNull('rain_tomorrow_mm') ?? 0,
+      sensorSimulated: sensor?.boolOrNull('simulated'),
+      sensorTimestamp: sensor?.dateTimeOrNull('timestamp'),
+    );
   }
 
-  final Json json;
-
-  int get fieldId => json.integer('field_id');
-  bool get irrigate => json.boolean('irrigate');
-  double get waterMm => json.dbl('water_mm');
-  int get waterLitres => json.intOrNull('water_litres') ?? 0;
-  String get reason => json.strOrNull('reason') ?? '';
-  String get reasonCode => json.strOrNull('reason_code') ?? '';
-  String get method => json.strOrNull('method') ?? 'rule';
-  Json get inputs => json.obj('inputs');
-  Json? get sensor => json.objOrNull('sensor');
+  final int fieldId;
+  final bool irrigate;
+  final double waterMm;
+  final int waterLitres;
+  final String reason;
+  final String reasonCode;
+  final String method;
+  final double soilMoisture;
+  final double rainTodayMm;
+  final double rainTomorrowMm;
+  final bool? sensorSimulated;
+  final DateTime? sensorTimestamp;
 }
 
 /// Wire format of `WeatherOut` (GET /fields/{id}/weather).
