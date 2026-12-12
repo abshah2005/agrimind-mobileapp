@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- Project foundation: Flutter 3.47.5, Android-only, Kotlin DSL Gradle, release signing from CI secrets,
+  backups disabled, cleartext HTTP in debug builds only.
+- `local` and `prod` environments via `--dart-define-from-file`.
+- CI: format, analyze, test, versioned prod + local APKs, a GitHub pre-release for every build,
+  full releases for `v*` tags.
+- Core: config, error model, Dio client with bearer token and backend error mapping, secure session
+  storage, connectivity banner, Pakistan-time dates, validators.
+- Design system from the AgriMind UI tokens (light and dark), Geist bundled, shared widget library.
+- Auth: splash, sign in, forced and voluntary password change, session restore and expiry.
+- Tab shell (Home, Irrigation, Pump, Prices, More) with the More screen; other tabs are placeholders.

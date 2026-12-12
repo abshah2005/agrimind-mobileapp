@@ -1,0 +1,189 @@
+name: Build APK
+
+# Every push: analyze, test, build both APKs, upload them as a workflow artifact, and publish
+# them as a GitHub pre-release tagged build-<run number>, so the repository keeps a permanent,
+# ordered history of every build. A pushed tag v<x.y.z> publishes a full (non-pre) release.
+# Versioning is explained in docs/RELEASES.md.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*.*.*']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+# One build per ref at a time; a newer push to the same branch cancels the older run.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # create releases and tags
+
+env:
+  FLUTTER_VERSION: '3.47.5'   # PINNED: floating on stable has broken CI before
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: commit count and changelog for the release notes
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Compute version
+        id: version
+        shell: bash
+        run: |
+          # build-name: the semantic version from pubspec.yaml (bumped by hand per release).
+          # build-number: the workflow run number, so every CI APK has a unique, increasing
+          # versionCode and installs over the previous one.
+          NAME=$(grep -E '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG_NAME="${GITHUB_REF_NAME#v}"
+            if [[ "$TAG_NAME" != "$NAME" ]]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match pubspec version $NAME"; exit 1
+            fi
+          fi
+          NUMBER=${{ github.run_number }}
+          SHORT_SHA=${GITHUB_SHA::7}
+          BRANCH_SLUG=$(echo "${GITHUB_REF_NAME}" | tr '/' '-' | tr -cd '[:alnum:]._-')
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH_SLUG" >> "$GITHUB_OUTPUT"
+          echo "full=$NAME+$NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Version $NAME+$NUMBER ($SHORT_SHA on $GITHUB_REF_NAME)"
+
+      - run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+      - name: Prepare prod environment
+        shell: bash
+        env:
+          PROD_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
+        run: |
+          # The committed prod.json holds a placeholder URL until the backend is deployed.
+          # Set the repository variable PROD_API_BASE_URL (Settings > Variables) to override it.
+          if [[ -n "$PROD_API_BASE_URL" ]]; then
+            printf '{"APP_ENV":"prod","API_BASE_URL":"%s"}\n' "$PROD_API_BASE_URL" > env/prod.json
+          fi
+          echo "Prod API: $(grep -o '"API_BASE_URL":[^,}]*' env/prod.json)"
+
+      - name: Set up release signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::warning::No release keystore secrets: the prod APK is signed with a throwaway debug key and will not install over earlier builds. See docs/RELEASES.md."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          cat > android/key.properties <<PROPS
+          storeFile=release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          PROPS
+
+      - name: Build prod APK (release)
+        run: >
+          flutter build apk --release
+          --dart-define-from-file=env/prod.json
+          --build-name=${{ steps.version.outputs.name }}
+          --build-number=${{ steps.version.outputs.number }}
+          --obfuscate --split-debug-info=build/symbols
+
+      - name: Build local APK (debug, talks to http://10.0.2.2:8000)
+        run: >
+          flutter build apk --debug
+          --dart-define-from-file=env/local.json
+          --build-name=${{ steps.version.outputs.name }}
+          --build-number=${{ steps.version.outputs.number }}
+
+      - name: Name the APKs
+        id: apks
+        shell: bash
+        run: |
+          mkdir -p dist
+          BASE="agrimind-${{ steps.version.outputs.name }}+${{ steps.version.outputs.number }}"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/${BASE}-prod.apk"
+          cp build/app/outputs/flutter-apk/app-debug.apk "dist/${BASE}-local-debug.apk"
+          (cd build && zip -qr "../dist/${BASE}-symbols.zip" symbols)
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -la dist
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apks.outputs.base }}-${{ steps.version.outputs.sha }}
+          path: dist/
+          retention-days: 90
+
+      - name: Release notes
+        shell: bash
+        run: |
+          {
+            echo "**AgriMind ${{ steps.version.outputs.full }}** · branch \`${GITHUB_REF_NAME}\` · commit ${GITHUB_SHA::7}"
+            echo
+            echo "| APK | Use |"
+            echo "|---|---|"
+            echo "| \`${{ steps.apks.outputs.base }}-prod.apk\` | Release build, production backend |"
+            echo "| \`${{ steps.apks.outputs.base }}-local-debug.apk\` | Debug build for the Android emulator against a local backend (http://10.0.2.2:8000) |"
+            echo
+            echo "### Changes"
+            PREV=$(git describe --tags --abbrev=0 --match 'build-*' HEAD^ 2>/dev/null || true)
+            if [[ -n "$PREV" ]]; then
+              git log --no-merges --pretty='- %s (%h)' "$PREV"..HEAD | head -50
+            else
+              git log --no-merges --pretty='- %s (%h)' -20
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Publish build pre-release
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "build-${{ steps.version.outputs.number }}"
+          dist/*.apk dist/SHA256SUMS.txt dist/*-symbols.zip
+          --target "${{ github.sha }}"
+          --title "Build ${{ steps.version.outputs.full }} (${{ steps.version.outputs.branch }})"
+          --notes-file release-notes.md
+          --prerelease
+
+      - name: Publish version release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}"
+          dist/*.apk dist/SHA256SUMS.txt dist/*-symbols.zip
+          --verify-tag
+          --title "AgriMind ${GITHUB_REF_NAME}"
+          --notes-file release-notes.md
+          --latest

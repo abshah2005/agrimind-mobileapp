@@ -1,0 +1,39 @@
+name: agrimind
+description: AgriMind farmer app. Irrigation advice, pump control, crop prices and water quota for Punjab farmers.
+publish_to: 'none'
+
+# Semantic version (build-name) + build number (versionCode).
+# Bump the semantic part by hand for each release (see docs/RELEASES.md).
+# CI overrides the build number with the workflow run number, so every APK has a unique,
+# increasing versionCode and can be installed over the previous one.
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # State + navigation
+  flutter_riverpod: ^3.4.3        # Riverpod 3, hand-written providers (NO codegen)
+  go_router: ^18.1.1              # declarative routing, StatefulShellRoute for tabs
+  # Networking: the AgriMind FastAPI backend is the only data source
+  dio: ^5.11.1
+  connectivity_plus: ^7.3.2       # online/offline stream
+  # Storage
+  flutter_secure_storage: ^11.2.0 # session token (Android Keystore), never SharedPreferences
+  shared_preferences: ^2.5.6      # device-local prefs only (theme, selected field)
+  # UI
+  google_fonts: ^9.0.0            # Geist, bundled under assets/fonts (no runtime fetching)
+  fl_chart: ^1.3.0                # charts
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.5                # mocks for repository tests
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/

@@ -1,0 +1,58 @@
+import 'package:agrimind/app/app.dart';
+import 'package:agrimind/core/connectivity/connectivity_provider.dart';
+import 'package:agrimind/core/prefs/local_prefs.dart';
+import 'package:agrimind/features/auth/auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// A session controller with a fixed starting state and no backend.
+class FakeSessionController extends SessionController {
+  FakeSessionController(this.initial);
+  final SessionState initial;
+
+  @override
+  Future<SessionState> build() async => initial;
+
+  @override
+  Future<void> signOut() async => state = const AsyncData(Unauthenticated());
+}
+
+const demoFarmer = AppUser(
+  username: 'ali.raza',
+  name: 'Ali Raza',
+  role: UserRole.farmer,
+  mustChangePassword: false,
+  farmerAddress: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+);
+
+/// Pumps the real app with fakes for everything that would reach a device API or the network.
+Future<void> pumpApp(
+  WidgetTester tester, {
+  required SessionState session,
+  bool online = true,
+  List<Override> overrides = const [],
+}) async {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        sessionProvider.overrideWith(() => FakeSessionController(session)),
+        connectivityStatusProvider.overrideWith((ref) => Stream.value(online)),
+        ...overrides,
+      ],
+      retry: (_, __) => null,
+      child: const AgriMindApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
