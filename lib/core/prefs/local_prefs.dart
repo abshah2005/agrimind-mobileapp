@@ -15,6 +15,7 @@ class LocalPrefs {
 
   static const String _themeMode = 'theme_mode';
   static const String _selectedFieldId = 'selected_field_id';
+  static const String _skipPrefix = 'irrigation_skipped_';
 
   ThemeMode get themeMode => switch (_prefs.getString(_themeMode)) {
         'light' => ThemeMode.light,
@@ -27,6 +28,12 @@ class LocalPrefs {
   int? get selectedFieldId => _prefs.getInt(_selectedFieldId);
   Future<void> setSelectedFieldId(int? id) =>
       id == null ? _prefs.remove(_selectedFieldId) : _prefs.setInt(_selectedFieldId, id);
+
+  /// The `yyyy-MM-dd` day the farmer chose "Skip today" for a field's irrigation, if any.
+  /// Device-only, like the web dashboard: the backend has no skip concept.
+  String? irrigationSkippedOn(int fieldId) => _prefs.getString('$_skipPrefix$fieldId');
+  Future<void> setIrrigationSkippedOn(int fieldId, String? day) =>
+      day == null ? _prefs.remove('$_skipPrefix$fieldId') : _prefs.setString('$_skipPrefix$fieldId', day);
 }
 
 final localPrefsProvider = Provider<LocalPrefs>((ref) => LocalPrefs(ref.watch(sharedPreferencesProvider)));

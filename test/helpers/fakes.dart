@@ -45,8 +45,26 @@ class FakeFieldsRepository implements FieldsRepository {
 }
 
 class FakeIrrigationRepository implements IrrigationRepository {
+  /// What-if moistures asked for, in order.
+  final List<double> whatIfAsked = [];
+
   @override
-  Future<Result<IrrigationAdvice>> advice(int fieldId, {double? whatIfMoisture}) async => Success(fx.advice());
+  Future<Result<IrrigationAdvice>> advice(int fieldId, {double? whatIfMoisture}) async {
+    if (whatIfMoisture == null) return Success(fx.advice());
+    whatIfAsked.add(whatIfMoisture);
+    final dry = whatIfMoisture < 25;
+    return Success(fx.advice(irrigate: dry, moisture: whatIfMoisture, mm: (25 - whatIfMoisture) * 5));
+  }
+
+  @override
+  Future<Result<List<DateTime>>> pumpStarts(int fieldId) async => Success([DateTime.utc(2026, 12, 11, 4)]);
+
+  @override
+  Future<Result<List<PolicyResult>>> policyResults() async => const Success([
+        PolicyResult(policy: 'LSTM policy', waterMm: 416, stressDays: 0, wastedMm: 16, savingPct: 38.4),
+        PolicyResult(policy: 'Expert rule', waterMm: 400, stressDays: 0, wastedMm: 17, savingPct: 40.7),
+        PolicyResult(policy: 'Fixed 30 mm every 5 days', waterMm: 675, stressDays: 7.5, wastedMm: 291, savingPct: 0),
+      ]);
 
   @override
   Future<Result<WeatherForecast>> weather(int fieldId) async => Success(
@@ -59,6 +77,8 @@ class FakeIrrigationRepository implements IrrigationRepository {
           days: [
             WeatherDay(date: DayKey.parse('2026-12-11'), rainMm: 1.3, tempC: 20, et0Mm: 2.1),
             WeatherDay(date: DayKey.parse('2026-12-12'), rainMm: 0, tempC: 19, et0Mm: 2.0),
+            for (var d = 13; d <= 17; d++)
+              WeatherDay(date: DayKey.parse('2026-12-$d'), rainMm: 0, tempC: 18, et0Mm: 2.0),
           ],
         ),
       );

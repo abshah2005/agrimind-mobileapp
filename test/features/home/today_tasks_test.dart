@@ -15,6 +15,19 @@ void main() {
       expect(tasks.first.action, TodayAction.startIrrigation);
     });
 
+    test('skipped today: neutral row, no action', () {
+      final tasks = buildTodayTasks(field: field(online: true), advice: advice(), irrigationSkipped: true);
+      expect(tasks.single.title, 'Irrigation skipped today');
+      expect(tasks.single.tone, Tone.neutral);
+      expect(tasks.single.action, isNull);
+    });
+
+    test('skip has no effect when no irrigation is advised', () {
+      final tasks =
+          buildTodayTasks(field: field(online: true), advice: advice(irrigate: false), irrigationSkipped: true);
+      expect(tasks.single.title, 'No irrigation needed');
+    });
+
     test('irrigate with rain due mentions it', () {
       final tasks = buildTodayTasks(field: field(online: true), advice: advice(rainToday: 4.2));
       expect(tasks.first.detail, endsWith('4.2 mm of rain due in 48 h.'));

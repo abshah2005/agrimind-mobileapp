@@ -13,7 +13,6 @@ import '../../prices/prices.dart';
 import '../../pump/pump.dart';
 import '../../quota/quota.dart';
 import '../application/today_tasks.dart';
-import 'widgets/moisture_chart.dart';
 import 'widgets/price_card.dart';
 import 'widgets/quota_card.dart';
 import 'widgets/today_card.dart';
@@ -93,7 +92,13 @@ class _FieldDashboard extends ConsumerWidget {
     final weather = ref.watch(fieldWeatherProvider(field.id));
     final quota = ref.watch(myQuotaProvider);
 
-    final tasks = buildTodayTasks(field: field, advice: advice.value, forecast: forecast.value);
+    final skipped = ref.watch(skipTodayProvider(field.id));
+    final tasks = buildTodayTasks(
+      field: field,
+      advice: advice.value,
+      forecast: forecast.value,
+      irrigationSkipped: skipped,
+    );
     final updated = reading.value?.timestamp ?? advice.value?.readingTime;
 
     return CardStack(

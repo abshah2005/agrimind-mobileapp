@@ -18,3 +18,8 @@
   season quota. Each card loads and fails on its own; pull to refresh; live data refreshes every 30 s.
 - Data layers for irrigation advice and weather, price forecasts and the season quota.
 - CI: the prod APK targets ARM phones only (smaller download).
+- Irrigation (M-Irrigation): today's decision with litres for the field and the backend's reason;
+  Skip today (this phone, until midnight, shared with Home) and Start irrigation; moisture and sensor
+  tiles; soil moisture history for 1 h / 24 h / 7 days with the trigger line and pump-start marks;
+  what-if slider (asks the backend on release); 7-day forecast; policy comparison.
+- Shared segmented control; the moisture chart moved to the fields feature for reuse.

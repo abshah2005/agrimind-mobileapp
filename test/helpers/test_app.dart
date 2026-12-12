@@ -1,6 +1,7 @@
 import 'package:agrimind/app/app.dart';
 import 'package:agrimind/core/connectivity/connectivity_provider.dart';
 import 'package:agrimind/core/prefs/local_prefs.dart';
+import 'package:agrimind/core/time/day_key.dart';
 import 'package:agrimind/features/auth/auth.dart';
 import 'package:agrimind/features/fields/fields.dart';
 import 'package:agrimind/features/irrigation/irrigation.dart';
@@ -41,6 +42,8 @@ Future<void> pumpApp(
   bool online = true,
   FieldsRepository? fieldsRepository,
   QuotaRepository? quotaRepository,
+  IrrigationRepository? irrigationRepository,
+  DateTime? now,
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
@@ -57,9 +60,10 @@ Future<void> pumpApp(
         sessionProvider.overrideWith(() => FakeSessionController(session)),
         connectivityStatusProvider.overrideWith((ref) => Stream.value(online)),
         fieldsRepositoryProvider.overrideWithValue(fieldsRepository ?? FakeFieldsRepository()),
-        irrigationRepositoryProvider.overrideWithValue(FakeIrrigationRepository()),
+        irrigationRepositoryProvider.overrideWithValue(irrigationRepository ?? FakeIrrigationRepository()),
         pricesRepositoryProvider.overrideWithValue(FakePricesRepository()),
         quotaRepositoryProvider.overrideWithValue(quotaRepository ?? FakeQuotaRepository()),
+        if (now != null) clockProvider.overrideWithValue(() => now),
         ...overrides,
       ],
       retry: (_, __) => null,

@@ -5,6 +5,7 @@ export 'app_button.dart';
 export 'app_card.dart';
 export 'app_field.dart';
 export 'app_icons.dart';
+export 'app_segmented.dart';
 export 'app_sheet.dart';
 export 'layout.dart';
 export 'pressable.dart';

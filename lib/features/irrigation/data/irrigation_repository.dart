@@ -6,6 +6,7 @@ import '../../../core/error/result.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/network/json.dart';
 import '../models/irrigation_advice.dart';
+import '../models/policy_result.dart';
 import '../models/weather_forecast.dart';
 import 'dto/irrigation_dto.dart';
 import 'mappers/irrigation_mapper.dart';
@@ -27,6 +28,21 @@ class IrrigationRepository {
   Future<Result<WeatherForecast>> weather(int fieldId) => guardRequest(() async {
         final res = await _dio.get<Object?>('/fields/$fieldId/weather');
         return WeatherDto.fromJson(asJson(res.data)).toModel();
+      });
+
+  /// When the field's pump started recently (pump `start` events), for the "Watered" marks.
+  Future<Result<List<DateTime>>> pumpStarts(int fieldId) => guardRequest(() async {
+        final res = await _dio.get<Object?>('/fields/$fieldId/events', queryParameters: {'limit': 100});
+        return [
+          for (final e in asJson(res.data).objList('items'))
+            if (e.strOrNull('kind') == 'start') e.dateTime('ts'),
+        ];
+      });
+
+  /// Simulated-season comparison of the irrigation policies (model, rule, fixed schedule).
+  Future<Result<List<PolicyResult>>> policyResults() => guardRequest(() async {
+        final res = await _dio.get<Object?>('/model-results');
+        return [for (final p in asJson(res.data).objList('irrigation')) PolicyResultDto.fromJson(p).toModel()];
       });
 }
 

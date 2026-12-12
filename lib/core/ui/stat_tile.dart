@@ -14,6 +14,7 @@ class StatTile extends StatelessWidget {
     this.footnote,
     this.status,
     this.statusTone = Tone.neutral,
+    this.valueTone,
   });
 
   final String label;
@@ -22,6 +23,9 @@ class StatTile extends StatelessWidget {
   final String? footnote;
   final String? status;
   final Tone statusTone;
+
+  /// Colours the value itself ("Offline" in amber). Null = normal text colour.
+  final Tone? valueTone;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +59,7 @@ class StatTile extends StatelessWidget {
             Text.rich(
               TextSpan(
                 text: value,
-                style: type.statMd,
+                style: valueTone == null ? type.statMd : type.statMd.copyWith(color: valueTone!.colorsOf(context).fg),
                 children: [
                   if (unit != null)
                     TextSpan(text: unit, style: type.statUnit.copyWith(color: context.colors.textTertiary))

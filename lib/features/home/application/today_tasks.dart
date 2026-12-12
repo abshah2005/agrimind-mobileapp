@@ -33,11 +33,22 @@ class TodayTask {
 
 /// Builds the home "To do today" list from what has loaded so far. Pure: each input may be
 /// null while it loads or when it failed, and the card simply shows fewer rows.
-List<TodayTask> buildTodayTasks({required Field field, IrrigationAdvice? advice, PriceForecast? forecast}) {
+List<TodayTask> buildTodayTasks({
+  required Field field,
+  IrrigationAdvice? advice,
+  PriceForecast? forecast,
+  bool irrigationSkipped = false,
+}) {
   final tasks = <TodayTask>[];
 
   if (advice != null) {
-    if (advice.irrigate) {
+    if (advice.irrigate && irrigationSkipped) {
+      tasks.add(TodayTask(
+        tone: Tone.neutral,
+        title: 'Irrigation skipped today',
+        detail: 'Advice was ${Fmt.decimal(advice.waterMm)} mm. You can undo this on the Irrigation tab.',
+      ));
+    } else if (advice.irrigate) {
       final m = advice.soilMoisture;
       final under = AppConfig.irrigationTriggerPct - m;
       final moisture = under > 0

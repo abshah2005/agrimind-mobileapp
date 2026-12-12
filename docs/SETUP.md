@@ -41,6 +41,26 @@ flutter run --dart-define-from-file=env/local.local.json
 
 VS Code: the launch configurations in `.vscode/launch.json` pass the env file for you.
 
+## Emulator checklist
+
+1. Backend running on port 8000 on the same machine (`--host 127.0.0.1` is enough for the emulator;
+   `0.0.0.0` is only needed for a phone). Open http://127.0.0.1:8000/docs on the laptop to confirm.
+2. Demo data loaded (`python -m app.cli seed-demo`), otherwise sign-in works but there are no fields.
+3. Android Studio SDK Manager: Android SDK Platform 37 and NDK 30.0.16248370 (Gradle downloads them on
+   the first build if the licences are accepted: `flutter doctor --android-licenses`).
+4. Run a **debug** build with the local env: `flutter run --dart-define-from-file=env/local.json`.
+   The app reaches the laptop at `http://10.0.2.2:8000`. A `--release` build blocks plain HTTP.
+5. Sign in as `ali.raza` / `demo1234`. A "LOCAL" ribbon in the corner confirms the local env.
+
+No toolchain? Install the `…-local-debug.apk` from the latest GitHub release by dragging it onto the
+emulator window; it is the same build.
+
+What to expect locally:
+- The "Season quota" card says the ledger cannot be reached unless the local chain runs
+  (`docker compose --profile chain up -d chain` + `seed-demo`). That is expected and only affects that card.
+- Readings show "Simulated" unless a real or fake ESP32 is posting (`scripts/fake_esp32.py`).
+- "Cannot reach AgriMind" on sign-in means the backend is not on port 8000 or the env file was not passed.
+
 ## Rules
 
 - Never run `flutter create .` here: the `android/` folder is hand-configured (signing, desugaring,

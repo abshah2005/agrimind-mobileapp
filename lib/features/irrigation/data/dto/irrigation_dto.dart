@@ -81,3 +81,28 @@ class WeatherDto {
   final String source;
   final DateTime fetchedAt;
 }
+
+/// Wire format of `IrrigationPolicyResult` (GET /model-results → irrigation).
+class PolicyResultDto {
+  const PolicyResultDto({
+    required this.policy,
+    required this.waterMm,
+    required this.stressDays,
+    required this.wastedMm,
+    required this.savingPct,
+  });
+
+  factory PolicyResultDto.fromJson(Json json) => PolicyResultDto(
+        policy: json.str('policy'),
+        waterMm: json.dbl('water_mm'),
+        stressDays: json.dbl('stress_days'),
+        wastedMm: json.dbl('wasted_mm'),
+        savingPct: json.dbl('saving_pct'),
+      );
+
+  final String policy;
+  final double waterMm;
+  final double stressDays;
+  final double wastedMm;
+  final double savingPct;
+}

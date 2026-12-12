@@ -1,5 +1,6 @@
 import '../../../../core/time/day_key.dart';
 import '../../models/irrigation_advice.dart';
+import '../../models/policy_result.dart';
 import '../../models/weather_forecast.dart';
 import '../dto/irrigation_dto.dart';
 
@@ -31,5 +32,15 @@ extension WeatherDtoMapper on WeatherDto {
           for (final d in days)
             WeatherDay(date: DayKey.parse(d.date), rainMm: d.rainMm, tempC: d.tempC, et0Mm: d.et0Mm),
         ],
+      );
+}
+
+extension PolicyResultDtoMapper on PolicyResultDto {
+  PolicyResult toModel() => PolicyResult(
+        policy: policy,
+        waterMm: waterMm,
+        stressDays: stressDays,
+        wastedMm: wastedMm,
+        savingPct: savingPct,
       );
 }
