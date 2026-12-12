@@ -46,6 +46,10 @@ abstract final class AppConfig {
   /// The backend logs sensors every 30 s, so polling faster shows nothing new.
   static const Duration livePollInterval = Duration(seconds: 30);
 
+  /// Soil moisture (% VWC) below which the crop is stressed and irrigation is due. Mirrors the
+  /// backend (domain/irrigation.py RULE_DRY_PCT, alert_service.py LOW_MOISTURE_PCT).
+  static const double irrigationTriggerPct = 25;
+
   /// Pakistan Standard Time. Pakistan has no daylight saving, so a fixed offset is exact.
   /// The API sends UTC; the UI always shows Pakistan time (backend API convention).
   static const Duration pakistanUtcOffset = Duration(hours: 5);

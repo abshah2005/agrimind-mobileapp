@@ -2,11 +2,17 @@ import 'package:agrimind/app/app.dart';
 import 'package:agrimind/core/connectivity/connectivity_provider.dart';
 import 'package:agrimind/core/prefs/local_prefs.dart';
 import 'package:agrimind/features/auth/auth.dart';
+import 'package:agrimind/features/fields/fields.dart';
+import 'package:agrimind/features/irrigation/irrigation.dart';
+import 'package:agrimind/features/prices/prices.dart';
+import 'package:agrimind/features/quota/quota.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes.dart';
 
 /// A session controller with a fixed starting state and no backend.
 class FakeSessionController extends SessionController {
@@ -33,6 +39,8 @@ Future<void> pumpApp(
   WidgetTester tester, {
   required SessionState session,
   bool online = true,
+  FieldsRepository? fieldsRepository,
+  QuotaRepository? quotaRepository,
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
@@ -48,6 +56,10 @@ Future<void> pumpApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         sessionProvider.overrideWith(() => FakeSessionController(session)),
         connectivityStatusProvider.overrideWith((ref) => Stream.value(online)),
+        fieldsRepositoryProvider.overrideWithValue(fieldsRepository ?? FakeFieldsRepository()),
+        irrigationRepositoryProvider.overrideWithValue(FakeIrrigationRepository()),
+        pricesRepositoryProvider.overrideWithValue(FakePricesRepository()),
+        quotaRepositoryProvider.overrideWithValue(quotaRepository ?? FakeQuotaRepository()),
         ...overrides,
       ],
       retry: (_, __) => null,

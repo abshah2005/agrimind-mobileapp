@@ -19,7 +19,7 @@ changes are skipped) and on manual dispatch:
 
 1. `flutter pub get`, `dart format` check, `flutter analyze`, `flutter test`
 2. builds two APKs:
-   - `agrimind-<version>+<run>-prod.apk`: release build, obfuscated, against `env/prod.json`
+   - `agrimind-<version>+<run>-prod.apk`: release build, obfuscated, ARM phones only (small download), against `env/prod.json`
    - `agrimind-<version>+<run>-local-debug.apk`: debug build against `env/local.json`
      (emulator → `http://10.0.2.2:8000`)
 3. uploads them (plus `SHA256SUMS.txt` and the obfuscation symbols) as a workflow artifact (90 days)

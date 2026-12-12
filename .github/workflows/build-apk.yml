@@ -109,10 +109,13 @@ jobs:
           keyPassword=$KEY_PASSWORD
           PROPS
 
+      # Prod targets real phones only (32- and 64-bit ARM): leaving out x86_64 keeps the download
+      # small on farmers' data plans. The local debug APK keeps every ABI for emulators.
       - name: Build prod APK (release)
         run: >
           flutter build apk --release
           --dart-define-from-file=env/prod.json
+          --target-platform android-arm,android-arm64
           --build-name=${{ steps.version.outputs.name }}
           --build-number=${{ steps.version.outputs.number }}
           --obfuscate --split-debug-info=build/symbols

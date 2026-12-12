@@ -12,3 +12,9 @@
 - Design system from the AgriMind UI tokens (light and dark), Geist bundled, shared widget library.
 - Auth: splash, sign in, forced and voluntary password change, session restore and expiry.
 - Tab shell (Home, Irrigation, Pump, Prices, More) with the More screen; other tabs are placeholders.
+- Fields: list, remembered selection, field pill and switcher sheet (M-Sheet).
+- Home (M-Home): to-do list from irrigation advice, selling window and sensor state; soil moisture,
+  rain, temperature and humidity tiles; 24 h soil moisture chart with the 25% trigger; crop price;
+  season quota. Each card loads and fails on its own; pull to refresh; live data refreshes every 30 s.
+- Data layers for irrigation advice and weather, price forecasts and the season quota.
+- CI: the prod APK targets ARM phones only (smaller download).

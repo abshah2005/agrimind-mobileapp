@@ -1,0 +1,96 @@
+import '../../../../core/network/json.dart';
+
+/// Wire format of `FieldListItem` (GET /fields).
+class FieldDto {
+  const FieldDto({
+    required this.id,
+    required this.name,
+    required this.crop,
+    required this.cropName,
+    required this.cropDay,
+    required this.areaAcre,
+    required this.sownOn,
+    required this.pumpMode,
+    required this.pumpRunning,
+    required this.deviceOnline,
+    required this.isActive,
+    this.deviceId,
+    this.locationName,
+  });
+
+  factory FieldDto.fromJson(Json json) => FieldDto(
+        id: json.integer('id'),
+        name: json.str('name'),
+        crop: json.str('crop'),
+        cropName: json.strOrNull('crop_name') ?? json.str('crop'),
+        cropDay: json.intOrNull('crop_day') ?? 0,
+        areaAcre: json.dbl('area_acre'),
+        sownOn: json.str('sown_on'),
+        pumpMode: json.strOrNull('pump_mode') ?? 'manual',
+        pumpRunning: json.boolOrNull('pump_running') ?? false,
+        deviceOnline: json.boolOrNull('device_online') ?? false,
+        isActive: json.boolOrNull('is_active') ?? true,
+        deviceId: json.strOrNull('device_id'),
+        locationName: json.strOrNull('location_name'),
+      );
+
+  final int id;
+  final String name;
+  final String crop;
+  final String cropName;
+  final int cropDay;
+  final double areaAcre;
+  final String sownOn;
+  final String pumpMode;
+  final bool pumpRunning;
+  final bool deviceOnline;
+  final bool isActive;
+  final String? deviceId;
+  final String? locationName;
+}
+
+/// Wire format of `SensorDataOut` (GET /fields/{id}/sensor-data).
+class SensorDataDto {
+  const SensorDataDto({
+    required this.fieldId,
+    required this.soilMoisture,
+    required this.temperature,
+    required this.humidity,
+    required this.simulated,
+    required this.timestamp,
+  });
+
+  factory SensorDataDto.fromJson(Json json) => SensorDataDto(
+        fieldId: json.integer('field_id'),
+        soilMoisture: json.dbl('soil_moisture'),
+        temperature: json.dbl('temperature'),
+        humidity: json.dbl('humidity'),
+        simulated: json.boolOrNull('simulated') ?? json.strOrNull('source') != 'esp32',
+        timestamp: json.dateTime('timestamp'),
+      );
+
+  final int fieldId;
+  final double soilMoisture;
+  final double temperature;
+  final double humidity;
+  final bool simulated;
+  final DateTime timestamp;
+}
+
+/// Wire format of `SensorHistoryOut` (GET /fields/{id}/sensor-history).
+class SensorHistoryDto {
+  const SensorHistoryDto({required this.hours, required this.points, required this.simulated});
+
+  factory SensorHistoryDto.fromJson(Json json) => SensorHistoryDto(
+        hours: json.integer('hours'),
+        simulated: json.boolOrNull('simulated') ?? false,
+        points: [
+          for (final p in json.objList('points'))
+            (time: p.dateTime('ts'), moisture: p.dbl('moisture'), source: p.strOrNull('source') ?? 'simulator'),
+        ],
+      );
+
+  final int hours;
+  final List<({DateTime time, double moisture, String source})> points;
+  final bool simulated;
+}

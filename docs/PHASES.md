@@ -7,8 +7,8 @@ Screens come from the design canvas (mobile artboards M-*, light and dark).
 |---|---|---|---|---|
 | 0 | Foundation: project, Android config, envs, CI with versioned APK releases, docs | none | none | ✅ |
 | 1 | Core + auth: config, errors, Dio, secure session, design tokens, UI library, router, tab shell | Splash, Sign in, change password, More (profile, theme, sign out) | `/auth/login`, `/auth/me`, `/auth/password` | ✅ |
-| 2 | Fields + Home: field list and switcher sheet, selected field, "Your farm today" | M-Home, M-Sheet | `/fields`, `/fields/{id}/sensor-data`, `/weather`, `/irrigation-advice`, `/predict-price`, `/quota` | next |
-| 3 | Irrigation: advice, soil moisture chart, rain, what-if | M-Irrigation | `/fields/{id}/irrigation-advice`, `/sensor-history`, `/weather` | |
+| 2 | Fields + Home: field list and switcher sheet, selected field, "Your farm today" | M-Home, M-Sheet | `/fields`, `/fields/{id}/sensor-data`, `/sensor-history`, `/weather`, `/irrigation-advice`, `/predict-price`, `/quota/{address}` | ✅ |
+| 3 | Irrigation: advice, soil moisture chart, rain, what-if | M-Irrigation | `/fields/{id}/irrigation-advice`, `/sensor-history`, `/weather` | next |
 | 4 | Pump + fertilizer: status, start/stop with confirmation, auto mode, fertilizer advice | M-Pump, M-Fert | `/fields/{id}/pump/*`, `/fertilizer-advice` | |
 | 5 | Prices: crop prices, 7-day forecast, best day to sell | M-Prices | `/crops`, `/price-history`, `/predict-price` | |
 | 6 | My field + My quota | M-Field, M-Quota | `/fields/{id}` (PATCH), `/quota/{address}`, `/seasons/current`, `/activity` | |

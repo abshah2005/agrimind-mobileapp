@@ -1,0 +1,35 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/error/request_guard.dart';
+import '../../../core/error/result.dart';
+import '../../../core/network/dio_provider.dart';
+import '../../../core/network/json.dart';
+import '../models/irrigation_advice.dart';
+import '../models/weather_forecast.dart';
+import 'dto/irrigation_dto.dart';
+import 'mappers/irrigation_mapper.dart';
+
+class IrrigationRepository {
+  IrrigationRepository(this._dio);
+
+  final Dio _dio;
+
+  /// Live advice for a field. [whatIfMoisture] asks "what if the soil were at X%" (what-if planner).
+  Future<Result<IrrigationAdvice>> advice(int fieldId, {double? whatIfMoisture}) => guardRequest(() async {
+        final res = await _dio.get<Object?>(
+          '/fields/$fieldId/irrigation-advice',
+          queryParameters: {if (whatIfMoisture != null) 'soil_moisture': whatIfMoisture},
+        );
+        return IrrigationAdviceDto.fromJson(asJson(res.data)).toModel();
+      });
+
+  Future<Result<WeatherForecast>> weather(int fieldId) => guardRequest(() async {
+        final res = await _dio.get<Object?>('/fields/$fieldId/weather');
+        return WeatherDto.fromJson(asJson(res.data)).toModel();
+      });
+}
+
+final irrigationRepositoryProvider = Provider<IrrigationRepository>(
+  (ref) => IrrigationRepository(ref.watch(dioProvider)),
+);
