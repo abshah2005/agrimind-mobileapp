@@ -17,7 +17,6 @@ migrate_working_dir/
 *.ipr
 *.iws
 .idea/
-.vscode/*
 !.vscode/launch.json
 
 # Flutter/Dart/Pub related
@@ -47,3 +46,5 @@ key.properties
 *.keystore
 *.jks
 *service-account*.json
+config.bat
+node_modules
