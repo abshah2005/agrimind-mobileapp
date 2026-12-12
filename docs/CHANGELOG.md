@@ -51,3 +51,9 @@
   pumping time), chain records with filter, show all and a link to the block explorer.
 - More: a Farm section with My field and My quota.
 - New plugins: geolocator (location), url_launcher (block explorer links).
+- Assistant (More → Assistant, full screen): ask in Roman Urdu, Urdu or English; the reply streams in
+  as it is written (server-sent events), with "Checking weather forecast…" while a tool runs; starter
+  questions; sources, "Based on …" footnote, AI or built-in rules, helpful / not helpful feedback;
+  pump proposals with Confirm / Cancel, expiry and the outcome (the backend re-checks on confirm);
+  conversation history; retry after a failure. A reply keeps streaming if you leave the screen; signing
+  out cancels it. Government accounts get the read-only department assistant.

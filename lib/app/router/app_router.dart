@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/ui/ui.dart';
+import '../../features/assistant/assistant.dart';
 import '../../features/auth/auth.dart';
 import '../../features/fields/fields.dart';
 import '../../features/home/home.dart';
@@ -81,6 +82,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AuthRoutes.changePassword,
         pageBuilder: (_, s) => AppPages.fadeThrough(s, const ChangePasswordScreen(forced: true)),
+      ),
+      // Full screen, above the tab shell: the keyboard must not push the navigation bar up.
+      GoRoute(
+        path: AssistantRoutes.chat,
+        parentNavigatorKey: _rootKey,
+        pageBuilder: (_, s) => AppPages.sharedAxis(s, const AssistantScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),

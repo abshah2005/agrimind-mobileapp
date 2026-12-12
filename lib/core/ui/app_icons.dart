@@ -41,4 +41,7 @@ abstract final class AppIcons {
   static const IconData sensor = Icons.sensors_rounded;
   static const IconData location = Icons.my_location_rounded;
   static const IconData external = Icons.open_in_new_rounded;
+  static const IconData send = Icons.arrow_upward_rounded;
+  static const IconData newChat = Icons.edit_square;
+  static const IconData history = Icons.history_rounded;
 }

@@ -6,6 +6,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/prefs/local_prefs.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/format/fmt.dart';
+import '../../assistant/assistant.dart';
 import '../../auth/auth.dart';
 import '../../fields/fields.dart';
 import '../../quota/quota.dart';
@@ -88,7 +89,28 @@ class MoreScreen extends ConsumerWidget {
                     showChevron: true,
                     onTap: () => context.go(QuotaRoutes.myQuota),
                   ),
+                  MenuRow(
+                    icon: AppIcons.assistant,
+                    title: 'Assistant',
+                    subtitle: 'Ask about your crop',
+                    showChevron: true,
+                    onTap: () => context.push(AssistantRoutes.chat),
+                  ),
                 ],
+              ),
+            ),
+            SizedBox(height: context.space.s4),
+          ],
+          if (!(user?.isFarmer ?? true)) ...[
+            const SectionLabel('Department'),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: MenuRow(
+                icon: AppIcons.assistant,
+                title: 'Assistant',
+                subtitle: 'Read-only questions about farmers and fields',
+                showChevron: true,
+                onTap: () => context.push(AssistantRoutes.chat),
               ),
             ),
             SizedBox(height: context.space.s4),

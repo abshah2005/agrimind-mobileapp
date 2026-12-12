@@ -1,6 +1,8 @@
 import 'package:agrimind/core/error/app_exception.dart';
 import 'package:agrimind/core/error/result.dart';
+import 'package:agrimind/features/assistant/assistant.dart';
 import 'package:agrimind/features/fertilizer/fertilizer.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:agrimind/features/fields/fields.dart';
 import 'package:agrimind/features/pump/pump.dart';
 import 'package:agrimind/features/irrigation/irrigation.dart';
@@ -341,4 +343,87 @@ class FakeFertilizerRepository implements FertilizerRepository {
         ],
         quota: FertilizerQuotaCheck(remainingKg: 450, quotaKg: 600, seasonWithinQuota: true),
       ));
+}
+
+/// Streams a scripted reply: a tool, two pieces of text, then the reply with a pump proposal.
+class FakeAssistantRepository implements AssistantRepository {
+  FakeAssistantRepository({this.failWith});
+
+  /// When set, the stream ends with this error event.
+  final String? failWith;
+  final List<String> asked = [];
+  final List<(int, int)> feedbacks = [];
+  final List<String> confirmed = [];
+  final List<String> cancelled = [];
+
+  AssistantAction _action(ActionStatus status, {String? outcome}) => AssistantAction(
+        id: 'a1',
+        kind: ActionKind.pumpStart,
+        status: status,
+        summary: 'Start the pump on Raiwind Road Cabbage for 40 mm.',
+        fieldId: 1,
+        expiresAt: DateTime.utc(2026, 12, 11, 12, 30),
+        outcome: outcome,
+        outcomeLitres: outcome == 'started' ? 404686 : null,
+      );
+
+  @override
+  Stream<ChatStreamEvent> ask(
+      {required String message, String? conversationId, int? fieldId, CancelToken? cancelToken}) async* {
+    asked.add(message);
+    yield StreamStarted(conversationId: 'c1', fieldId: fieldId);
+    yield const StreamTool('get_irrigation_advice');
+    if (failWith != null) {
+      yield StreamFailed(message: failWith!);
+      return;
+    }
+    yield const StreamDelta('Haan, aaj 40 mm ');
+    yield const StreamDelta('paani dein.');
+    yield StreamDone(ChatReply(
+      conversationId: 'c1',
+      text: 'Haan, aaj 40 mm paani dein.',
+      traceId: 42,
+      isAi: true,
+      provider: 'gemini',
+      toolsUsed: const ['get_irrigation_advice'],
+      action: _action(ActionStatus.pending),
+    ));
+  }
+
+  @override
+  Future<Result<List<ConversationSummary>>> conversations() async => Success([
+        ConversationSummary(id: 'old', title: 'Gobi kab bechun?', updatedAt: DateTime.utc(2026, 12, 10, 9), fieldId: 1),
+      ]);
+
+  @override
+  Future<Result<Conversation>> conversation(String id) async => const Success(Conversation(
+        id: 'old',
+        title: 'Gobi kab bechun?',
+        fieldId: 1,
+        messages: [
+          ChatMessage(speaker: Speaker.me, text: 'Gobi kab bechun?'),
+          ChatMessage(speaker: Speaker.assistant, text: 'Abhi bechein, agle hafte rate kam ho sakta hai.', traceId: 7),
+        ],
+      ));
+
+  @override
+  Future<Result<void>> feedback(int traceId, int value) async {
+    feedbacks.add((traceId, value));
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<AssistantAction>> action(String id) async => Success(_action(ActionStatus.pending));
+
+  @override
+  Future<Result<AssistantAction>> confirm(String id) async {
+    confirmed.add(id);
+    return Success(_action(ActionStatus.confirmed, outcome: 'started'));
+  }
+
+  @override
+  Future<Result<AssistantAction>> cancel(String id) async {
+    cancelled.add(id);
+    return Success(_action(ActionStatus.cancelled));
+  }
 }

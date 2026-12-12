@@ -12,6 +12,6 @@ Screens come from the design canvas (mobile artboards M-*, light and dark).
 | 4 | Pump + fertilizer: status, start/stop with confirmation, auto mode, fertilizer advice | M-Pump, M-Fert | `/fields/{id}/pump`, `/pump/start`, `/pump/stop`, `/pump/mode`, `/pump/evaluate`, `/fields/{id}/events`, `/fertilizer-advice` | ✅ |
 | 5 | Prices: crop prices, 7-day forecast, best day to sell | M-Prices | `/crops`, `/predict-price`, `/price-history`, `/model-results`, `/price-data/status` | ✅ |
 | 6 | My field + My quota | M-Field, M-Quota | `GET/PATCH/DELETE /fields/{id}`, `/crops`, `/quota/{address}`, `/activity`, `/fields/{id}/events` | ✅ |
-| 7 | Assistant chat | (More → Assistant) | `/chat`, `/chat/stream`, `/assistant/actions/*` | next |
-| 8 | Hardening: offline read cache, Urdu strings, accessibility pass, release signing | all | | |
+| 7 | Assistant chat | (More → Assistant; no artboard, built from the design system and the web dashboard's assistant) | `/chat/stream` (SSE), `/chat/conversations`, `/chat/replies/{id}/feedback`, `/assistant/actions/*` | ✅ |
+| 8 | Hardening: offline read cache, Urdu strings, accessibility pass, release signing | all | | next |
 | 9 | Notifications (last: the backend notification engine is not built yet; the design is ready) | M-Perm, M-Push, M-InApp, M-Notifs, M-NSettings | FCM + alerts API (backend backlog A5) | waiting on backend |

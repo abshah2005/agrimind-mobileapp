@@ -70,6 +70,14 @@ Feature dependencies stay one-way: `home → irrigation → pump → fertilizer 
 `quota → pump`, `prices → fields`. The crop catalogue lives in fields (My field and Prices both use it). The
 irrigation advice is passed into the pump's start flow as a `PumpPlan` rather than read by the pump.
 
+## Assistant
+
+Same behaviour as the web dashboard (backend ADR-0017): `POST /chat/stream` is read as server-sent
+events (`features/assistant/data/sse.dart`, unit-tested); the LLM never moves hardware, it proposes
+and the farmer confirms. `AssistantChatController` is app-wide (not auto-disposed), so a reply keeps
+streaming when the screen closes; it resets when the signed-in user changes. The chat route sits
+above the tab shell so the keyboard does not lift the navigation bar.
+
 ## Device permissions
 
 Location is asked for only when the farmer taps "Use my location" (`core/location/location_service.dart`).
