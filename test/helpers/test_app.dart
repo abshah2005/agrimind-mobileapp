@@ -46,6 +46,7 @@ Future<void> pumpApp(
   QuotaRepository? quotaRepository,
   IrrigationRepository? irrigationRepository,
   PumpRepository? pumpRepository,
+  PricesRepository? pricesRepository,
   DateTime? now,
   List<Override> overrides = const [],
 }) async {
@@ -64,7 +65,7 @@ Future<void> pumpApp(
         connectivityStatusProvider.overrideWith((ref) => Stream.value(online)),
         fieldsRepositoryProvider.overrideWithValue(fieldsRepository ?? FakeFieldsRepository()),
         irrigationRepositoryProvider.overrideWithValue(irrigationRepository ?? FakeIrrigationRepository()),
-        pricesRepositoryProvider.overrideWithValue(FakePricesRepository()),
+        pricesRepositoryProvider.overrideWithValue(pricesRepository ?? FakePricesRepository()),
         quotaRepositoryProvider.overrideWithValue(quotaRepository ?? FakeQuotaRepository()),
         if (now != null) clockProvider.overrideWithValue(() => now),
         pumpRepositoryProvider.overrideWithValue(pumpRepository ?? FakePumpRepository()),

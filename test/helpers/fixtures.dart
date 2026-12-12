@@ -40,8 +40,10 @@ IrrigationAdvice advice({bool irrigate = true, double moisture = 23, double mm =
       readingTime: DateTime.utc(2026, 12, 11, 11, 59),
     );
 
-PriceForecast forecast({SellAdvice sell = SellAdvice.sellNow, int daysAhead = 0, int dataAgeDays = 1}) => PriceForecast(
-      crop: 'Cabbage',
+PriceForecast forecast(
+        {SellAdvice sell = SellAdvice.sellNow, int daysAhead = 0, int dataAgeDays = 1, String crop = 'Cabbage'}) =>
+    PriceForecast(
+      crop: crop,
       lastKnownPrice: 9250,
       lastKnownDate: DayKey.parse('2026-12-10'),
       forecastPrice: 9100,
@@ -50,13 +52,21 @@ PriceForecast forecast({SellAdvice sell = SellAdvice.sellNow, int daysAhead = 0,
       unit: 'Rs per 100 kg',
       source: 'AMIS Punjab, Lahore',
       dataAgeDays: dataAgeDays,
-      path: const [],
+      path: [
+        PriceDay(date: DayKey.parse('2026-12-11'), median: 9200, low: 8900, high: 9500),
+        PriceDay(date: DayKey.parse('2026-12-19'), median: 9100, low: 7148, high: 12424),
+      ],
       note: '',
+      forecastDate: DayKey.parse('2026-12-19'),
+      model: const PriceModelInfo(type: 'naive', label: 'Price stays the same', backtestPicp80: 0.87),
       sellingWindow: SellingWindow(
         advice: sell,
         message: sell == SellAdvice.sellNow ? 'No better day this week.' : 'Prices should rise.',
         daysAhead: daysAhead,
         expectedNetPrice: 9100,
+        storageLossPerDayPct: 1.5,
+        storageLossAssumed: true,
+        sellOn: sell == SellAdvice.wait ? DayKey.parse('2026-12-14') : null,
       ),
     );
 

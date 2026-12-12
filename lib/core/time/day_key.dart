@@ -64,6 +64,9 @@ class DayKey implements Comparable<DayKey> {
   /// "11 Dec".
   String get shortLabel => '$day ${_months[month - 1]}';
 
+  /// "Dec 2026".
+  String get monthYearLabel => '${_months[month - 1]} $year';
+
   /// "Fri".
   String get weekdayShort => _weekdays[weekday - 1].substring(0, 3);
 

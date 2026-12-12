@@ -33,3 +33,10 @@
   left, dose schedule for the whole field with dates from the sowing day, season total and source.
 - Field events are shared: pump history and the irrigation chart's watered marks use one request.
 - Screens with a sticky action bar show snackbars above the bar instead of over it.
+- Prices (M-Prices): crop picker sheet (defaults to the selected field's crop, marks crops on your
+  fields); when to sell with today's price, the advice, a withheld reason and the storage-loss
+  assumption; forecast and likely-range tiles; price history for 3M / 1Y / 3Y with the forecast as a
+  dashed line and its 80% range as a band; "How reliable is this?" backtest of every method against
+  "price stays the same"; "Updated today, 15:16" from the backend's last market sync.
+- Home's price links open Prices on the field's crop.
+- Shared PickerPill for the field and crop selectors.

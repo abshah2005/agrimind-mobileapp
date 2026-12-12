@@ -21,14 +21,7 @@ class FieldSwitcher extends ConsumerWidget {
           ? SkeletonBox(height: 40, width: 220, radius: context.shape.radiusMd)
           : const SizedBox.shrink();
     }
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: FieldPill(
-        field: field,
-        canSwitch: count > 1,
-        onTap: () => showFieldSwitcherSheet(context, ref),
-      ),
-    );
+    return FieldPill(field: field, canSwitch: count > 1, onTap: () => showFieldSwitcherSheet(context, ref));
   }
 }
 
@@ -75,41 +68,11 @@ class FieldPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: canSwitch,
-      label: '${field.name}, day ${field.cropDay}${canSwitch ? '. Switch field' : ''}',
-      excludeSemantics: true,
-      child: Material(
-        color: c.surface,
-        shape:
-            RoundedRectangleBorder(borderRadius: context.shape.controlRadius, side: BorderSide(color: c.borderStrong)),
-        child: InkWell(
-          onTap: canSwitch ? onTap : null,
-          borderRadius: context.shape.controlRadius,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: context.shape.controlHeightSm),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.space.s3),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  StatusDot(tone: fieldTone(field), small: true),
-                  SizedBox(width: context.space.s2),
-                  Flexible(child: Text(field.name, style: context.type.bodyStrong, overflow: TextOverflow.ellipsis)),
-                  SizedBox(width: context.space.s2),
-                  Text('Day ${field.cropDay}', style: context.type.caption.copyWith(color: c.textTertiary)),
-                  if (canSwitch) ...[
-                    SizedBox(width: context.space.s1),
-                    Icon(AppIcons.chevronDown, size: context.shape.iconMd, color: c.textTertiary),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PickerPill(
+        label: field.name,
+        detail: 'Day ${field.cropDay}',
+        leading: StatusDot(tone: fieldTone(field), small: true),
+        semanticLabel: '${field.name}, day ${field.cropDay}${canSwitch ? '. Switch field' : ''}',
+        onTap: canSwitch ? onTap : null,
+      );
 }

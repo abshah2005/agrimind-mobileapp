@@ -26,6 +26,8 @@ class SellingWindow {
     this.messageUr,
     this.sellOn,
     this.withheldReason,
+    this.storageLossPerDayPct = 0,
+    this.storageLossAssumed = false,
   });
 
   final SellAdvice advice;
@@ -37,6 +39,30 @@ class SellingWindow {
   final DayKey? sellOn;
   final int expectedNetPrice;
   final String? withheldReason;
+
+  /// Value lost per day of waiting (wilting, weight loss), %, counted in the advice.
+  final double storageLossPerDayPct;
+
+  /// The storage loss is an assumption, not yet checked in the field.
+  final bool storageLossAssumed;
+}
+
+/// The model serving a crop's forecast.
+@immutable
+class PriceModelInfo {
+  const PriceModelInfo({required this.type, required this.label, this.backtestPicp80, this.problem});
+
+  /// lstm, gru, seasonal_naive, naive.
+  final String type;
+  final String label;
+
+  /// Share of backtest outcomes inside the 80% range (0..1).
+  final double? backtestPicp80;
+
+  /// Why the registered model is not serving, if it is not.
+  final String? problem;
+
+  bool get isNaive => type == 'naive';
 }
 
 @immutable
@@ -65,6 +91,9 @@ class PriceForecast {
     required this.path,
     required this.sellingWindow,
     required this.note,
+    required this.forecastDate,
+    required this.model,
+    this.horizonTradingDays = 7,
   });
 
   final String crop;
@@ -81,4 +110,14 @@ class PriceForecast {
   final List<PriceDay> path;
   final SellingWindow sellingWindow;
   final String note;
+
+  /// Last day of the forecast path.
+  final DayKey forecastDate;
+  final PriceModelInfo model;
+  final int horizonTradingDays;
+
+  int get change => forecastPrice - lastKnownPrice;
+
+  /// "per 100 kg" from "Rs per 100 kg".
+  String get perUnit => unit.replaceFirst(RegExp(r'^Rs\s*', caseSensitive: false), '');
 }

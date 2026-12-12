@@ -128,8 +128,42 @@ class FakeIrrigationRepository implements IrrigationRepository {
 }
 
 class FakePricesRepository implements PricesRepository {
+  final List<String> forecastsAsked = [];
+
   @override
-  Future<Result<PriceForecast>> forecast(String crop) async => Success(fx.forecast());
+  Future<Result<List<String>>> crops() async =>
+      const Success(['Cabbage', 'Cucumber', 'GreenChilli', 'Capsicum', 'Carrot']);
+
+  @override
+  Future<Result<PriceForecast>> forecast(String crop) async {
+    forecastsAsked.add(crop);
+    return Success(
+        fx.forecast(crop: crop, sell: crop == 'Carrot' ? SellAdvice.wait : SellAdvice.sellNow, daysAhead: 3));
+  }
+
+  @override
+  Future<Result<PriceHistory>> history(String crop, {required int days}) async => Success(
+        PriceHistory(
+          crop: crop,
+          unit: 'Rs per 100 kg',
+          points: [
+            for (var i = 0; i < 20; i++)
+              PricePoint(date: DayKey.parse('2026-11-20').addDays(i), price: 8800 + (i * 23) % 600),
+          ],
+        ),
+      );
+
+  @override
+  Future<Result<PriceBacktest?>> backtest(String crop) async => const Success(
+        PriceBacktest(crop: 'Cabbage', served: 'naive', models: [
+          PriceModelScore(type: 'naive', folds: 5, mase: 1, maeDay7: 1002, picp80: 0.87),
+          PriceModelScore(type: 'lstm', folds: 5, mase: 1.045, maeDay7: 987, picp80: 0.8, directionalAccuracy: 0.55),
+          PriceModelScore(type: 'seasonal_naive', folds: 5, mase: 1.61, maeDay7: 1368, directionalAccuracy: 0.46),
+        ]),
+      );
+
+  @override
+  Future<Result<DateTime?>> lastSync() async => Success(DateTime.utc(2026, 12, 11, 10, 16));
 }
 
 class FakeQuotaRepository implements QuotaRepository {

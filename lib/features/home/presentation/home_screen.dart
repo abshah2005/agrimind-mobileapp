@@ -80,6 +80,7 @@ class _FieldDashboard extends ConsumerWidget {
         final started = await confirmAndStartPump(context, ref, field, plan: plan);
         if (started && context.mounted) context.go(PumpRoutes.root);
       case TodayAction.seePrices:
+        ref.read(pickedCropProvider.notifier).followField();
         context.go(PricesRoutes.root);
       case TodayAction.sensorHelp:
         _showSensorHelp(context);
@@ -117,7 +118,10 @@ class _FieldDashboard extends ConsumerWidget {
           AsyncValue(:final PriceForecast value) => PriceCard(
               cropName: field.cropName,
               forecast: value,
-              onAllCrops: () => context.go(PricesRoutes.root),
+              onAllCrops: () {
+                ref.read(pickedCropProvider.notifier).followField();
+                context.go(PricesRoutes.root);
+              },
             ),
           AsyncError() =>
             _InlineNotice(title: '${field.cropName} price', message: 'Prices are not available right now.'),
