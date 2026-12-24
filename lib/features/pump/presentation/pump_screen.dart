@@ -13,6 +13,7 @@ import 'widgets/history_card.dart';
 import 'widgets/latest_check_card.dart';
 import 'widgets/run_card.dart';
 import 'widgets/status_card.dart';
+import 'widgets/worker_paused_banner.dart';
 
 /// Pump tab (design: M-Pump and M-Fert): a Pump / Fertilizer tab bar under the field switcher.
 /// The Pump view keeps Stop and Start in a sticky bar above the navigation bar.
@@ -42,6 +43,7 @@ class _PumpScreenState extends ConsumerState<PumpScreen> with SingleTickerProvid
       ref.invalidate(pumpStatusProvider(field.id));
       ref.invalidate(fieldEventsProvider(field.id));
       ref.invalidate(fertilizerPlanProvider(field));
+      ref.invalidate(workerStatusProvider);
     }
     await ref.read(fieldsProvider.future).catchError((Object _) => const <Field>[]);
   }
@@ -100,10 +102,12 @@ class _PumpView extends ConsumerWidget {
     final status = ref.watch(pumpStatusProvider(field.id));
     final events = ref.watch(fieldEventsProvider(field.id));
     final busy = ref.watch(pumpActionsProvider(field.id));
+    final workerStopped = ref.watch(workerStatusProvider).value?.running == false;
 
     return switch (status) {
       AsyncValue(:final PumpStatus value) => CardStack(
           children: [
+            if (workerStopped) const WorkerPausedBanner(),
             PumpStatusCard(
               status: value,
               switchingMode: busy == PumpBusy.switchingMode,
@@ -159,6 +163,7 @@ class _ActionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(pumpStatusProvider(field.id)).value;
     final busy = ref.watch(pumpActionsProvider(field.id));
+    final workerStopped = ref.watch(workerStatusProvider).value?.running == false;
     final running = status?.running ?? false;
     final stopping = status?.stopping ?? false;
     final known = status != null;
@@ -180,7 +185,10 @@ class _ActionBar extends ConsumerWidget {
             icon: AppIcons.play,
             expand: true,
             loading: busy == PumpBusy.starting,
-            onPressed: known && !running && busy == null ? () => confirmAndStartPump(context, ref, field) : null,
+            // Stop always works; Start waits for the server's background service.
+            onPressed: known && !running && !workerStopped && busy == null
+                ? () => confirmAndStartPump(context, ref, field)
+                : null,
           ),
         ),
       ],

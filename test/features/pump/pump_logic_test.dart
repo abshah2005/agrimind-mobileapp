@@ -1,3 +1,4 @@
+import 'package:agrimind/core/error/app_exception.dart';
 import 'package:agrimind/core/ui/tone.dart';
 import 'package:agrimind/features/fields/fields.dart';
 import 'package:agrimind/features/pump/application/pump_history.dart';
@@ -44,6 +45,24 @@ void main() {
       );
       expect(o.title, 'Not started: quota could not be checked');
       expect(o.message, contains('agriculture office'));
+    });
+  });
+
+  group('describeFailure', () {
+    test('WORKER_UNAVAILABLE is calm and shows the Roman Urdu message', () {
+      final o = describeFailure(
+        'The pump did not start',
+        const ServerException('Worker down.', 503, 'WORKER_UNAVAILABLE', 'Background service band hai.'),
+      );
+      expect(o.title, 'Pump abhi start nahi ho sakta');
+      expect(o.message, 'Background service band hai.');
+      expect(o.tone, Tone.warning);
+    });
+
+    test('other failures keep the backend message', () {
+      final o = describeFailure('The pump did not start', const ServerException('Boom', 500));
+      expect(o.tone, Tone.danger);
+      expect(o.message, 'Boom');
     });
   });
 

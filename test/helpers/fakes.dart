@@ -231,7 +231,10 @@ class FakeQuotaRepository implements QuotaRepository {
 
 /// A pump that behaves like the backend: start may be refused, a started run can be stopped.
 class FakePumpRepository implements PumpRepository {
-  FakePumpRepository({this.refuseWith});
+  FakePumpRepository({this.refuseWith, this.workerRunning = true});
+
+  /// The backend's background worker; while stopped, start answers 503 WORKER_UNAVAILABLE.
+  bool workerRunning;
 
   /// When set, start answers "not started" with this decision.
   final DecisionAction? refuseWith;
@@ -287,8 +290,19 @@ class FakePumpRepository implements PumpRepository {
   }
 
   @override
+  Future<Result<WorkerStatus>> workerStatus() async => Success(WorkerStatus(running: workerRunning));
+
+  @override
   Future<Result<PumpActionResult>> start(int fieldId) async {
     calls.add('start');
+    if (!workerRunning) {
+      return const Failure(ServerException(
+        'The background worker is not running, so pumps cannot be started.',
+        503,
+        'WORKER_UNAVAILABLE',
+        'Background service band hai, is liye pump abhi start nahi ho sakta.',
+      ));
+    }
     if (refuseWith != null) return Success(PumpActionResult(acted: false, decision: _decision(refuseWith!)));
     running = true;
     return Success(PumpActionResult(acted: true, decision: _decision(DecisionAction.start)));

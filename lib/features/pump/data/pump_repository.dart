@@ -44,6 +44,14 @@ class PumpRepository {
         final res = await _dio.post<Object?>('${_base(fieldId)}/stop');
         return PumpStopDto.fromJson(asJson(res.data)).toModel();
       });
+
+  /// `GET /system/status`: whether the background worker runs (pumps start only while it does).
+  Future<Result<WorkerStatus>> workerStatus() => guardRequest(() async {
+        final res = await _dio.get<Object?>('/system/status');
+        final worker = asJson(res.data).obj('worker');
+        return WorkerStatus(
+            running: worker.str('state') == 'running', lastSeenAt: worker.dateTimeOrNull('last_seen_at'));
+      });
 }
 
 final pumpRepositoryProvider = Provider<PumpRepository>((ref) => PumpRepository(ref.watch(dioProvider)));

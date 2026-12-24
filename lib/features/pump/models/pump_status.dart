@@ -119,3 +119,13 @@ class PumpStopResult {
   final LedgerStatus? ledgerStatus;
   final String? note;
 }
+
+/// The backend's background worker (ADR-0020). While it is stopped, pumps cannot start,
+/// automatic irrigation is paused and simulated readings stop changing. Stopping always works.
+@immutable
+class WorkerStatus {
+  const WorkerStatus({required this.running, this.lastSeenAt});
+
+  final bool running;
+  final DateTime? lastSeenAt;
+}

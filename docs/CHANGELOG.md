@@ -12,6 +12,11 @@ Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mo
   Sign-out calls `POST /auth/logout`. A password change stores the new session. Builds from
   before refresh tokens sign in once more. New: More → Signed-in devices (sign out one or all
   others).
+- **Note 0002, background worker:** `503 WORKER_UNAVAILABLE` on a pump start is shown calmly
+  ("Pump abhi start nahi ho sakta" with the backend's Roman Urdu message), not as a server
+  outage. The Pump screen polls `GET /system/status`; while the worker is stopped it shows
+  "Automatic irrigation is paused" and disables Start (Stop keeps working). Home shows the
+  reading's own time as "Updated 5 min ago".
 
 ## 0.1.0 (unreleased)
 

@@ -39,5 +39,14 @@ abstract final class Fmt {
     return m == 0 ? '$h h' : '$h h $m min';
   }
 
+  /// How long ago: "just now", "5 min ago", "2 h ago", "3 days ago".
+  static String ago(DateTime then, DateTime now) {
+    final d = now.difference(then);
+    if (d.inMinutes < 1) return 'just now';
+    if (d.inHours < 1) return '${d.inMinutes} min ago';
+    if (d.inDays < 1) return '${d.inHours} h ago';
+    return d.inDays == 1 ? '1 day ago' : '${d.inDays} days ago';
+  }
+
   static String _trim(String s) => s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
 }

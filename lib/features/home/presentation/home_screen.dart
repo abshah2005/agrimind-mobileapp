@@ -108,7 +108,8 @@ class _FieldDashboard extends ConsumerWidget {
       children: [
         TodayCard(
           tasks: tasks,
-          updatedLabel: updated == null ? null : 'Updated ${PkTime.hm(updated)}',
+          // The reading's own time (a simulated reading changes about every 30 s, like a device).
+          updatedLabel: updated == null ? null : 'Updated ${Fmt.ago(updated, ref.watch(clockProvider)())}',
           loading: advice.isLoading || forecast.isLoading,
           onAction: (a) => _onAction(context, ref, a, advice.value),
         ),

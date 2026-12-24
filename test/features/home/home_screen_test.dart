@@ -7,12 +7,12 @@ import '../../helpers/test_app.dart';
 
 void main() {
   testWidgets('shows the field, today\'s tasks, stats, price and quota', (tester) async {
-    await pumpApp(tester, session: const Authenticated(demoFarmer));
+    await pumpApp(tester, session: const Authenticated(demoFarmer), now: DateTime.utc(2026, 12, 11, 12, 4));
 
     expect(find.text('Raiwind Road Cabbage'), findsOneWidget);
     expect(find.text('Day 52'), findsOneWidget);
     expect(find.text('To do today'), findsOneWidget);
-    expect(find.text('Updated 16:59'), findsOneWidget);
+    expect(find.text('Updated 5 min ago'), findsOneWidget);
     expect(find.text('Irrigate 40 mm'), findsOneWidget);
     expect(find.text('Sell cabbage now'), findsOneWidget);
     expect(find.text('Sensor offline'), findsOneWidget);

@@ -18,6 +18,12 @@ final pumpStatusProvider = FutureProvider.autoDispose.family<PumpStatus, int>((r
   return status;
 });
 
+/// The background worker's state, polled on the live interval while a pump screen shows it.
+final workerStatusProvider = FutureProvider.autoDispose<WorkerStatus>((ref) async {
+  ref.refreshEvery(AppConfig.livePollInterval);
+  return (await ref.watch(pumpRepositoryProvider).workerStatus()).getOrThrow();
+});
+
 enum PumpBusy { starting, stopping, switchingMode, checking }
 
 /// What happened after a pump action, for the screen to show (snackbar or sheet).
@@ -100,23 +106,31 @@ class PumpActionsViewModel extends Notifier<PumpBusy?> {
     ref.invalidate(pumpStatusProvider(fieldId));
     ref.invalidate(fieldEventsProvider(fieldId));
     ref.invalidate(fieldsProvider);
+    ref.invalidate(workerStatusProvider);
     return outcome;
   }
 
-  PumpOutcome _failed(String title, AppException error) => PumpOutcome(
-        tone: Tone.danger,
-        title: switch (error.code) {
-          'PUMP_RUNNING' => 'The pump is already running',
-          'PUMP_NOT_RUNNING' => 'The pump is not running',
-          _ => title,
-        },
-        message: error.message,
-      );
+  PumpOutcome _failed(String title, AppException error) => describeFailure(title, error);
 }
 
 final pumpActionsProvider = NotifierProvider.autoDispose.family<PumpActionsViewModel, PumpBusy?, int>(
   PumpActionsViewModel.new,
 );
+
+/// Words a failed pump action. `WORKER_UNAVAILABLE` (the server's background service is
+/// stopped) is not "server offline": it is shown calmly with the backend's Roman Urdu message,
+/// and retrying right away will not help.
+@visibleForTesting
+PumpOutcome describeFailure(String title, AppException error) => switch (error.code) {
+      'WORKER_UNAVAILABLE' => PumpOutcome(
+          tone: Tone.warning,
+          title: 'Pump abhi start nahi ho sakta',
+          message: error.messageUr ?? error.message,
+        ),
+      'PUMP_RUNNING' => PumpOutcome(tone: Tone.danger, title: 'The pump is already running', message: error.message),
+      'PUMP_NOT_RUNNING' => PumpOutcome(tone: Tone.danger, title: 'The pump is not running', message: error.message),
+      _ => PumpOutcome(tone: Tone.danger, title: title, message: error.message),
+    };
 
 /// Words a start (or a check that could start) for the farmer. The backend may decide not to start.
 @visibleForTesting

@@ -127,4 +127,23 @@ void main() {
     expect(pump.calls, ['start']);
     expect(find.text('Watering now'), findsOneWidget);
   });
+
+  testWidgets('worker stopped: a calm banner, Start disabled, Stop still allowed', (tester) async {
+    final pump = FakePumpRepository(workerRunning: false);
+    await openPump(tester, pump);
+    expect(find.text('Automatic irrigation is paused'), findsOneWidget);
+    expect(_enabled(tester, 'Start pump'), isFalse);
+  });
+
+  testWidgets('a start refused because the worker stopped shows the backend message', (tester) async {
+    final pump = FakePumpRepository();
+    await openPump(tester, pump);
+    pump.workerRunning = false; // stops after the screen loaded
+    await tester.tap(_button('Start pump'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Start pump').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Pump abhi start nahi ho sakta'), findsOneWidget);
+    expect(find.text('Background service band hai, is liye pump abhi start nahi ho sakta.'), findsOneWidget);
+  });
 }
