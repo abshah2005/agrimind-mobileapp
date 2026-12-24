@@ -67,6 +67,12 @@ const List<String> governmentChips = [
       return ('Stop sent to the pump', Tone.success);
     case 'stopped':
       return ('Pump stopped', Tone.success);
+    // The server's background service is stopped (ADR-0020): calm, and retrying now won't help.
+    case 'failed' when a.outcomeCode == 'WORKER_UNAVAILABLE':
+      return (
+        'Pump abhi start nahi ho sakta: automatic irrigation is paused on the server. Try again later.',
+        Tone.warning
+      );
     case 'failed':
       return ('Could not run: ${a.outcomeReason ?? 'unknown error'}', Tone.danger);
     case 'withdrawn':

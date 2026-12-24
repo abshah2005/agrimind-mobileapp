@@ -146,4 +146,33 @@ void main() {
     expect(find.text('Pump abhi start nahi ho sakta'), findsOneWidget);
     expect(find.text('Background service band hai, is liye pump abhi start nahi ho sakta.'), findsOneWidget);
   });
+
+  testWidgets('a lost answer is retried once with the same Idempotency-Key', (tester) async {
+    final pump = FakePumpRepository()..dropAnswers = 1;
+    await openPump(tester, pump);
+    await tester.tap(_button('Start pump'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Start pump').last);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(pump.keys, hasLength(2));
+    expect(pump.keys.first, isNotNull);
+    expect(pump.keys.first, pump.keys.last);
+    expect(pump.running, isTrue);
+  });
+
+  testWidgets('each press gets its own key', (tester) async {
+    final pump = FakePumpRepository();
+    await openPump(tester, pump);
+    await tester.tap(_button('Start pump'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Start pump').last);
+    await tester.pumpAndSettle();
+    await tester.tap(_button('Stop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop pump'));
+    await tester.pumpAndSettle();
+    expect(pump.keys, hasLength(2));
+    expect(pump.keys.first, isNot(pump.keys.last));
+  });
 }

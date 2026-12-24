@@ -71,6 +71,13 @@ void main() {
       actionJson(status: 'confirmed', result: {'outcome': 'not_started', 'reason': 'Quota used up.'}),
     );
     expect(actionOutcome(refused, expired: false).$1, 'Not started: Quota used up.');
+    final workerDown = AssistantJson.action(actionJson(
+      status: 'failed',
+      result: {'outcome': 'failed', 'code': 'WORKER_UNAVAILABLE', 'reason': 'The background worker is not running.'},
+    ));
+    final (text, tone) = actionOutcome(workerDown, expired: false);
+    expect(text, startsWith('Pump abhi start nahi ho sakta'));
+    expect(tone, Tone.warning);
   });
 
   test('tool activity wording', () {

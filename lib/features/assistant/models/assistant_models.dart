@@ -32,6 +32,7 @@ class AssistantAction {
     this.adviceSaysNoIrrigation = false,
     this.outcome,
     this.outcomeReason,
+    this.outcomeCode,
     this.outcomeLitres,
   });
 
@@ -48,6 +49,9 @@ class AssistantAction {
   /// After confirm: started, not_started, stopping, stopped, failed, withdrawn, ...
   final String? outcome;
   final String? outcomeReason;
+
+  /// The backend error code when [outcome] is `failed` (`WORKER_UNAVAILABLE`, ...).
+  final String? outcomeCode;
   final int? outcomeLitres;
 
   bool isOpenAt(DateTime now) => status == ActionStatus.pending && now.isBefore(expiresAt);

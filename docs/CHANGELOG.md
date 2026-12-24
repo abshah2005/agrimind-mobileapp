@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased): backend catch-up, mobile notes 0001 to 0006
+## 0.2.0: backend catch-up, mobile notes 0001 to 0006
 
 Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mobile-changes/`.
 
@@ -37,6 +37,17 @@ Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mo
   user's identity: the app identifies the farmer by username and reads the current
   `farmer_address` from `GET /auth/me` on every launch, so quota follows a wallet change.
   `Wallet.same` compares addresses case-insensitively (EIP-55 from the server).
+- **Note 0006, API conventions:** every request (both clients) sends `X-App-Platform: android`
+  and `X-App-Version` (`version+build` from `package_info_plus`). `426 APP_UPDATE_REQUIRED` becomes
+  `UpdateRequiredException` and replaces the whole app with "Update AgriMind" (Urdu message, link
+  from `details.update_url`). Pump start and stop send an `Idempotency-Key` (`uuid` v4, one per
+  press) and retry once with the same key after a timeout or a dropped connection, so a start that
+  happened is not repeated. `429 RATE_LIMITED` reads "Please wait …" from `Retry-After`; sign-in
+  lockouts keep the backend message; `413` is a generic message. The inbox already pages by
+  `next_cursor`; the other lists fit in one page within the new limits.
+- **Note 0002 follow-up:** an assistant proposal that fails with `WORKER_UNAVAILABLE` reads "Pump
+  abhi start nahi ho sakta …" as a warning, not an error.
+- Version 0.2.0: the build the backend's `APP_MIN_VERSION_ANDROID` can require.
 
 ## 0.1.0 (unreleased)
 

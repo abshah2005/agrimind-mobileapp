@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/async/ref_x.dart';
 import '../../../core/config/app_config.dart';
@@ -39,6 +40,9 @@ class PumpOutcome {
   final bool started;
 }
 
+/// Makes an `Idempotency-Key` (a random UUID). A provider so tests can see the keys.
+final idempotencyKeysProvider = Provider<String Function()>((ref) => const Uuid().v4);
+
 /// Pump actions for one field. State is which action is in flight (buttons show it and ignore
 /// taps meanwhile). Each action returns an outcome for the caller to show, and refreshes the
 /// data the action changed.
@@ -51,8 +55,27 @@ class PumpActionsViewModel extends Notifier<PumpBusy?> {
 
   PumpRepository get _repo => ref.read(pumpRepositoryProvider);
 
+  /// Pause before the one retry after a lost answer.
+  static const Duration retryDelay = Duration(seconds: 2);
+
+  /// One key per button press (backend ADR-0024). If the answer is lost (timeout, connection
+  /// dropped) the request is sent once more with the same key: a start the server already did
+  /// comes back as that run, not as `PUMP_RUNNING`, and nothing runs twice.
+  Future<Result<T>> _onceWithRetry<T>(Future<Result<T>> Function(String key) send) async {
+    final key = _newKey();
+    final first = await send(key);
+    if (first case Failure(error: NetworkException() || RequestTimeoutException())) {
+      await Future<void>.delayed(retryDelay);
+      if (!ref.mounted) return first;
+      return send(key);
+    }
+    return first;
+  }
+
+  String _newKey() => ref.read(idempotencyKeysProvider)();
+
   Future<PumpOutcome?> start() => _run(PumpBusy.starting, () async {
-        final result = await _repo.start(fieldId);
+        final result = await _onceWithRetry((key) => _repo.start(fieldId, idempotencyKey: key));
         return switch (result) {
           Success(:final data) => describeStart(data),
           Failure(:final error) => _failed('The pump did not start', error),
@@ -60,7 +83,7 @@ class PumpActionsViewModel extends Notifier<PumpBusy?> {
       });
 
   Future<PumpOutcome?> stop() => _run(PumpBusy.stopping, () async {
-        final result = await _repo.stop(fieldId);
+        final result = await _onceWithRetry((key) => _repo.stop(fieldId, idempotencyKey: key));
         return switch (result) {
           Success(:final data) => describeStop(data),
           Failure(:final error) => _failed('The pump did not stop', error),

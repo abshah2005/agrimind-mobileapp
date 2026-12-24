@@ -82,6 +82,14 @@ and the farmer confirms. `AssistantChatController` is app-wide (not auto-dispose
 streaming when the screen closes; it resets when the signed-in user changes. The chat route sits
 above the tab shell so the keyboard does not lift the navigation bar.
 
+## API conventions (backend ADR-0024)
+
+- `AppHeadersInterceptor` (both Dio clients) sends `X-App-Platform` and `X-App-Version`; a 426
+  sets `appUpdateGateProvider` and the app shows only `UpdateRequiredScreen`.
+- Pump start / stop carry an `Idempotency-Key`, one per button press; after a lost answer the
+  view model retries once with the same key.
+- Lists page by `limit` / `cursor` → `next_cursor` (the inbox uses it; other lists fit in one page).
+
 ## Notifications
 
 The backend writes every notice to the user's inbox and pushes it to their phones (backend

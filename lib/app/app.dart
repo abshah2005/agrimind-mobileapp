@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/connectivity/connectivity_provider.dart';
 import '../core/design/app_theme.dart';
 import '../core/design/tokens.dart';
+import '../core/network/app_update_gate.dart';
 import '../core/prefs/local_prefs.dart';
 import '../core/widgets/env_ribbon.dart';
 import '../core/widgets/offline_banner.dart';
 import 'push_coordinator.dart';
 import 'router/app_router.dart';
+import 'update_required_screen.dart';
 
 /// Composition only: theme, router and app-wide chrome.
 class AgriMindApp extends ConsumerWidget {
@@ -26,7 +28,12 @@ class AgriMindApp extends ConsumerWidget {
       themeAnimationDuration: AppTheme.motion.large,
       themeAnimationCurve: AppTheme.motion.inPlace,
       routerConfig: ref.watch(appRouterProvider),
-      builder: (context, child) => _AppChrome(child: PushCoordinator(child: child ?? const SizedBox.shrink())),
+      builder: (context, child) {
+        // An app build the backend no longer accepts: nothing but the update screen.
+        final update = ref.watch(appUpdateGateProvider);
+        if (update != null) return _AppChrome(child: UpdateRequiredScreen(reason: update));
+        return _AppChrome(child: PushCoordinator(child: child ?? const SizedBox.shrink()));
+      },
     );
   }
 }

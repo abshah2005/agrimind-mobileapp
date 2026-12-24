@@ -55,11 +55,31 @@ final class NotFoundException extends AppException {
       : super(code: code ?? 'NOT_FOUND', messageUr: messageUr);
 }
 
-/// 429: too many attempts (the backend locks logins after repeated failures).
+/// 429: too many requests (`RATE_LIMITED`, with Retry-After) or too many sign-in attempts.
 final class TooManyRequestsException extends AppException {
   const TooManyRequestsException(
-      [super.message = 'Too many attempts. Wait a few minutes and try again.', String? code, String? messageUr])
+      [super.message = 'Too many attempts. Wait a few minutes and try again.',
+      String? code,
+      String? messageUr,
+      this.retryAfter])
       : super(code: code ?? 'RATE_LIMITED', messageUr: messageUr);
+
+  /// How long the server asked the app to wait (`Retry-After`), when it said.
+  final Duration? retryAfter;
+}
+
+/// 426 `APP_UPDATE_REQUIRED`: this build is older than the backend accepts (backend ADR-0024).
+/// The app shows a blocking update screen until the farmer updates.
+final class UpdateRequiredException extends AppException {
+  const UpdateRequiredException({
+    String message = 'This version of AgriMind is too old. Please update the app.',
+    String? messageUr,
+    this.minimumVersion,
+    this.updateUrl,
+  }) : super(message, code: 'APP_UPDATE_REQUIRED', messageUr: messageUr);
+
+  final String? minimumVersion;
+  final String? updateUrl;
 }
 
 /// 5xx.

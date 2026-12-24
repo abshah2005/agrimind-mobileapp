@@ -18,6 +18,7 @@ abstract final class AssistantJson {
       adviceSaysNoIrrigation: params?['advice_irrigate'] == false,
       outcome: result?.strOrNull('outcome'),
       outcomeReason: result?.strOrNull('reason'),
+      outcomeCode: result?.strOrNull('code'),
       outcomeLitres: result?.intOrNull('litres'),
     );
   }

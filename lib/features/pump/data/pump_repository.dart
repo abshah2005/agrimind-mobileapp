@@ -19,6 +19,8 @@ class PumpRepository {
 
   String _base(int fieldId) => '/fields/$fieldId/pump';
 
+  static Options? _idempotent(String? key) => key == null ? null : Options(headers: {'Idempotency-Key': key});
+
   Future<Result<PumpStatus>> status(int fieldId) => guardRequest(() async {
         final res = await _dio.get<Object?>(_base(fieldId));
         return PumpStatusDto.fromJson(asJson(res.data)).toModel();
@@ -35,13 +37,16 @@ class PumpRepository {
         return PumpActionDto.fromJson(asJson(res.data)).toModel();
       });
 
-  Future<Result<PumpActionResult>> start(int fieldId) => guardRequest(() async {
-        final res = await _dio.post<Object?>('${_base(fieldId)}/start');
+  /// [idempotencyKey]: one per button press, the same on a retry, so a start the server already
+  /// did (the answer was lost) comes back as that run instead of `PUMP_RUNNING` (ADR-0024).
+  Future<Result<PumpActionResult>> start(int fieldId, {String? idempotencyKey}) => guardRequest(() async {
+        final res = await _dio.post<Object?>('${_base(fieldId)}/start', options: _idempotent(idempotencyKey));
         return PumpActionDto.fromJson(asJson(res.data)).toModel();
       });
 
-  Future<Result<PumpStopResult>> stop(int fieldId) => guardRequest(() async {
-        final res = await _dio.post<Object?>('${_base(fieldId)}/stop');
+  /// [idempotencyKey]: as for [start]; a repeated stop returns the same result.
+  Future<Result<PumpStopResult>> stop(int fieldId, {String? idempotencyKey}) => guardRequest(() async {
+        final res = await _dio.post<Object?>('${_base(fieldId)}/stop', options: _idempotent(idempotencyKey));
         return PumpStopDto.fromJson(asJson(res.data)).toModel();
       });
 

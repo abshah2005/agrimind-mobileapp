@@ -249,6 +249,12 @@ class FakePumpRepository implements PumpRepository {
   PumpMode mode = PumpMode.manual;
   final List<String> calls = [];
 
+  /// The Idempotency-Key sent with each start and stop.
+  final List<String?> keys = [];
+
+  /// How many start answers get lost (a timeout) before one arrives.
+  int dropAnswers = 0;
+
   PumpDecision _decision(DecisionAction a) => PumpDecision(
         action: a,
         reason: switch (a) {
@@ -300,8 +306,13 @@ class FakePumpRepository implements PumpRepository {
   Future<Result<WorkerStatus>> workerStatus() async => Success(WorkerStatus(running: workerRunning));
 
   @override
-  Future<Result<PumpActionResult>> start(int fieldId) async {
+  Future<Result<PumpActionResult>> start(int fieldId, {String? idempotencyKey}) async {
     calls.add('start');
+    keys.add(idempotencyKey);
+    if (dropAnswers > 0) {
+      dropAnswers--;
+      return const Failure(RequestTimeoutException());
+    }
     if (!workerRunning) {
       return const Failure(ServerException(
         'The background worker is not running, so pumps cannot be started.',
@@ -316,7 +327,8 @@ class FakePumpRepository implements PumpRepository {
   }
 
   @override
-  Future<Result<PumpStopResult>> stop(int fieldId) async {
+  Future<Result<PumpStopResult>> stop(int fieldId, {String? idempotencyKey}) async {
+    keys.add(idempotencyKey);
     calls.add('stop');
     running = false;
     return const Success(PumpStopResult(waitingForDevice: false, litres: 45000, ledgerStatus: LedgerStatus.recorded));
