@@ -24,6 +24,15 @@ Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mo
   notification settings (M-NSettings: language via `PATCH /auth/me`, which refetches the inbox,
   and per-kind switches with locked kinds shown on). A tap marks the notice read and opens its
   screen (field, pump, quota, prices or account), selecting the field or crop first.
+- **Note 0004, phone push (FCM):** Firebase project `my-first-app-ff04c` via
+  `android/app/google-services.json` and the Google services Gradle plugin 4.4.2. Channels
+  `agrimind_alerts` (high) and `agrimind_updates`; monochrome status-bar icon. After the first
+  sign-in, "Know when your field needs you" (M-Perm) comes before Android's own prompt. The FCM token
+  is registered with `POST /push-devices` (with the app version) after sign-in, on refresh and on
+  every launch, and deleted on sign-out. Taps open the right screen and mark the notice read;
+  notices while the app is open show as an in-app banner (M-InApp). Settings gain "On this phone"
+  switches, quiet hours (Off, 10 pm to 6 am, 9 pm to 7 am, 11 pm to 5 am) and "Send test
+  notification". Without Google Play services push is off and the inbox still works.
 
 ## 0.1.0 (unreleased)
 

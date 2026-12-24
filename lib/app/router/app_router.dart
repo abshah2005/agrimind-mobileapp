@@ -78,6 +78,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
     routes: [
       GoRoute(path: '/', redirect: (_, __) => HomeRoutes.root),
+      GoRoute(
+        path: NotificationsRoutes.permission,
+        pageBuilder: (_, s) => AppPages.fadeThrough(s, const PushPermissionScreen()),
+      ),
       GoRoute(path: AuthRoutes.splash, pageBuilder: (_, s) => AppPages.fadeThrough(s, const SplashScreen())),
       GoRoute(path: AuthRoutes.login, pageBuilder: (_, s) => AppPages.fadeThrough(s, const LoginScreen())),
       GoRoute(

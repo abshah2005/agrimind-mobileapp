@@ -5,4 +5,7 @@ abstract final class NotificationsRoutes {
   static const String inbox = '/home/$inboxSegment';
   static const String settingsSegment = 'settings';
   static const String settings = '$inbox/$settingsSegment';
+
+  /// "Know when your field needs you", full screen, outside the tabs.
+  static const String permission = '/allow-notifications';
 }

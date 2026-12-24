@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:agrimind/core/error/app_exception.dart';
 import 'package:agrimind/core/error/result.dart';
 import 'package:agrimind/features/assistant/assistant.dart';
@@ -507,5 +509,64 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Future<Result<List<NotificationPreference>>> savePreferences(List<NotificationPreference> items) async {
     saved.add(items);
     return Success(items);
+  }
+}
+
+/// Phone push without Firebase: the test drives permission, tokens and messages.
+class FakePushMessaging implements PushMessaging {
+  FakePushMessaging({this.current = PushPermission.notDetermined, this.answer = PushPermission.granted});
+
+  PushPermission current;
+
+  /// What the phone's own dialog answers.
+  PushPermission answer;
+  String? fcmToken = 'fcm-token-0123456789abcdef';
+  int deleted = 0;
+  int asked = 0;
+  PushMessage? launchedFrom;
+  final foreground = StreamController<PushMessage>.broadcast();
+  final opened = StreamController<PushMessage>.broadcast();
+  final refreshes = StreamController<String>.broadcast();
+
+  @override
+  Future<PushPermission> permission() async => current;
+  @override
+  Future<PushPermission> requestPermission() async {
+    asked++;
+    return current = answer;
+  }
+
+  @override
+  Future<String?> token() async => fcmToken;
+  @override
+  Future<void> deleteToken() async => deleted++;
+  @override
+  Stream<String> get tokenRefreshes => refreshes.stream;
+  @override
+  Stream<PushMessage> get foregroundMessages => foreground.stream;
+  @override
+  Stream<PushMessage> get openedMessages => opened.stream;
+  @override
+  Future<PushMessage?> initialMessage() async {
+    final m = launchedFrom;
+    launchedFrom = null;
+    return m;
+  }
+}
+
+class FakePushDevicesRepository implements PushDevicesRepository {
+  final List<(String, String)> registered = [];
+  int tests = 0;
+
+  @override
+  Future<Result<bool>> register({required String token, required String appVersion}) async {
+    registered.add((token, appVersion));
+    return const Success(true);
+  }
+
+  @override
+  Future<Result<({int devices, bool configured})>> sendTest() async {
+    tests++;
+    return const Success((devices: 1, configured: true));
   }
 }

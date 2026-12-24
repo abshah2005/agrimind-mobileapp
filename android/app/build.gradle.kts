@@ -4,6 +4,8 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // After com.android.application: turns google-services.json into the Firebase config.
+    id("com.google.gms.google-services")
 }
 
 // Release signing. CI writes android/key.properties from repository secrets; locally a developer may
@@ -30,7 +32,7 @@ android {
     }
 
     defaultConfig {
-        // Must match the Firebase registration exactly once FCM is added (notifications phase).
+        // Must match the Firebase registration exactly (google-services.json, project my-first-app-ff04c).
         applicationId = "com.agrimind.mobile"
         // 24 = flutter_local_notifications floor.
         minSdk = maxOf(flutter.minSdkVersion, 24)

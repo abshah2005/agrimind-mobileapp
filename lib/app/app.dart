@@ -8,6 +8,7 @@ import '../core/design/tokens.dart';
 import '../core/prefs/local_prefs.dart';
 import '../core/widgets/env_ribbon.dart';
 import '../core/widgets/offline_banner.dart';
+import 'push_coordinator.dart';
 import 'router/app_router.dart';
 
 /// Composition only: theme, router and app-wide chrome.
@@ -25,7 +26,7 @@ class AgriMindApp extends ConsumerWidget {
       themeAnimationDuration: AppTheme.motion.large,
       themeAnimationCurve: AppTheme.motion.inPlace,
       routerConfig: ref.watch(appRouterProvider),
-      builder: (context, child) => _AppChrome(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => _AppChrome(child: PushCoordinator(child: child ?? const SizedBox.shrink())),
     );
   }
 }

@@ -4,6 +4,8 @@
     <!-- "Use my location" on My field. Asked only when the farmer taps it, never on launch. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Android 13+: asked after sign-in, from the "Know when your field needs you" screen. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- allowBackup=false: the session token lives in the device keystore and must not be
          restored onto another phone from a cloud backup. -->
@@ -32,6 +34,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Push (FCM): notices the backend sends without a channel land in "Updates", with the
+             monochrome AgriMind drop as the status-bar icon. The channels themselves are created
+             at start-up (lib/core/notifications/local_notifications.dart). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="agrimind_updates" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_agrimind" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/agrimind_brand" />
         <!-- Don't delete: used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
             android:name="flutterEmbedding"

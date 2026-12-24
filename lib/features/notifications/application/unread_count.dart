@@ -12,21 +12,17 @@ import '../data/notifications_repository.dart';
 /// whenever the app comes back to the foreground; the inbox and push handling set it directly
 /// after a read. Push (note 0004) covers the background.
 class UnreadCountController extends Notifier<int> {
-  Timer? _timer;
-  AppLifecycleListener? _lifecycle;
-
   @override
   int build() {
+    // A sign-in change rebuilds this; each build owns its own timer and listener.
     final username = ref.watch(currentUserProvider.select((u) => u?.username));
-    _timer?.cancel();
-    _lifecycle?.dispose();
-    ref.onDispose(() {
-      _timer?.cancel();
-      _lifecycle?.dispose();
-    });
     if (username == null) return 0;
-    _timer = Timer.periodic(AppConfig.livePollInterval, (_) => refresh());
-    _lifecycle = AppLifecycleListener(onResume: refresh);
+    final timer = Timer.periodic(AppConfig.livePollInterval, (_) => refresh());
+    final lifecycle = AppLifecycleListener(onResume: refresh);
+    ref.onDispose(() {
+      timer.cancel();
+      lifecycle.dispose();
+    });
     Future.microtask(refresh);
     return 0;
   }

@@ -47,3 +47,8 @@ key.properties
 *.keystore
 *.jks
 *service-account*.json
+
+# Firebase Admin service-account keys are SERVER secrets (backend FCM_SERVICE_ACCOUNT_FILE).
+# Never in the app or this repository. google-services.json (client config) is committed.
+*firebase-adminsdk*.json
+*service-account*.json

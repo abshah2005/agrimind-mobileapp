@@ -18,7 +18,7 @@ it over HTTPS and holds no business logic of its own. See [ADR-0001](adr/0001-ba
 | `firebase_error_mapper.dart` | `ApiErrorMapper` reads the backend error shape `{detail, error: {code, message, message_ur}}` |
 | Onboarding gate (profile missing) | Temporary-password gate: `mustChangePassword` forces `/change-password` |
 | Firestore offline cache | Screens keep their last loaded data; the offline banner informs. A local cache is a later phase |
-| Firebase Cloud Messaging | Still planned for push alerts (design: "Firebase notes"), added in the notifications phase |
+| Firebase Cloud Messaging | Used for phone push only (`firebase_core`, `firebase_messaging`): see Notifications below |
 
 ## Layers
 
@@ -82,11 +82,34 @@ and the farmer confirms. `AssistantChatController` is app-wide (not auto-dispose
 streaming when the screen closes; it resets when the signed-in user changes. The chat route sits
 above the tab shell so the keyboard does not lift the navigation bar.
 
+## Notifications
+
+The backend writes every notice to the user's inbox and pushes it to their phones (backend
+ADR-0021, ADR-0022). The app never builds notice text: titles and bodies arrive in the user's
+`preferred_language` and are shown as sent.
+
+- **Inbox** (`features/notifications/`): `GET /notifications` with cursor paging; the bell's unread
+  count polls every 30 s and on resume, and is set directly after reads.
+- **Push**: `main()` initialises Firebase from `android/app/google-services.json` and creates the
+  channels `agrimind_alerts` (high) and `agrimind_updates`. If Firebase cannot start (no Google
+  Play services) push is off and the inbox still works. `PushController` registers the FCM token
+  with `POST /push-devices` after sign-in (if allowed), on every token refresh and every launch,
+  and deletes the token on sign-out. A registration belongs to the sign-in session.
+- **Permission**: Android 13+ asks only after the "Know when your field needs you" screen, shown
+  once after sign-in; never on the sign-in screen or before a forced password change.
+- **Taps and foreground**: `PushCoordinator` (app layer) routes taps by `data.screen` and
+  `field_id` / `crop`, marking the notice read; a notice that arrives while the app is open shows
+  as an in-app banner.
+- **Secrets**: the Firebase Admin service-account key is a backend secret
+  (`FCM_SERVICE_ACCOUNT_FILE`). It is never in this repository or the APK (`.gitignore` guards it).
+- Firebase is behind `PushMessaging`; widget tests use `FakePushMessaging` and need no Firebase.
+
 ## Device permissions
 
 Location is asked for only when the farmer taps "Use my location" (`core/location/location_service.dart`).
-A refusal becomes `PermissionDeniedException`; a permanent one offers the phone settings. Nothing is
-requested on launch.
+A refusal becomes `PermissionDeniedException`; a permanent one offers the phone settings.
+Notifications are asked for once after sign-in, behind a rationale screen. Nothing is requested on
+launch.
 
 ## Times and units
 

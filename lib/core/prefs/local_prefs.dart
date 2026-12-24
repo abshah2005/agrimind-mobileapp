@@ -16,6 +16,7 @@ class LocalPrefs {
   static const String _themeMode = 'theme_mode';
   static const String _selectedFieldId = 'selected_field_id';
   static const String _skipPrefix = 'irrigation_skipped_';
+  static const String _pushAsked = 'push_permission_asked';
 
   ThemeMode get themeMode => switch (_prefs.getString(_themeMode)) {
         'light' => ThemeMode.light,
@@ -34,6 +35,10 @@ class LocalPrefs {
   String? irrigationSkippedOn(int fieldId) => _prefs.getString('$_skipPrefix$fieldId');
   Future<void> setIrrigationSkippedOn(int fieldId, String? day) =>
       day == null ? _prefs.remove('$_skipPrefix$fieldId') : _prefs.setString('$_skipPrefix$fieldId', day);
+
+  /// The "Know when your field needs you" screen was shown (either answer): never ask again here.
+  bool get pushPermissionAsked => _prefs.getBool(_pushAsked) ?? false;
+  Future<void> setPushPermissionAsked() => _prefs.setBool(_pushAsked, true);
 }
 
 final localPrefsProvider = Provider<LocalPrefs>((ref) => LocalPrefs(ref.watch(sharedPreferencesProvider)));

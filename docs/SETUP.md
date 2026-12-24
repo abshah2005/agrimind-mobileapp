@@ -67,3 +67,24 @@ What to expect locally:
   backup rules, debug-only cleartext) and would be overwritten.
 - No code generation step: models, DTOs and providers are hand-written.
 - Verify with `flutter analyze` and `flutter test`; CI does the APK builds.
+
+## Push notifications
+
+Push needs three things:
+
+1. **An emulator image with Google Play** (a "Google Play" or "Google APIs" system image in the
+   Android Studio device manager). Plain AOSP images have no Play services: the app then runs with
+   push off and the inbox still works.
+2. **The backend's FCM key.** On the machine that runs the backend, keep the Firebase Admin
+   service-account JSON *outside* both repositories and point the backend at it in `backend/.env`:
+
+   ```
+   FCM_SERVICE_ACCOUNT_FILE=C:/Users/<you>/.agrimind/firebase-service-account.json
+   ```
+
+   Restart the backend and its worker. The key never goes into the app or this repository.
+3. **Permission on the phone.** Sign in, choose "Turn on notifications", then More → Notifications →
+   "Send test notification". It arrives within seconds. If the server has no key, the app says so.
+
+The app's own Firebase config is `android/app/google-services.json` (project `my-first-app-ff04c`,
+package `com.agrimind.mobile`). It is client config and is committed.

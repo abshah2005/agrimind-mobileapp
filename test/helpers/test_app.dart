@@ -2,6 +2,8 @@ import 'package:agrimind/app/app.dart';
 import 'package:agrimind/core/connectivity/connectivity_provider.dart';
 import 'package:agrimind/core/prefs/local_prefs.dart';
 import 'package:agrimind/core/error/result.dart';
+import 'package:agrimind/core/firebase/firebase_bootstrap.dart';
+import 'package:agrimind/core/platform/app_version.dart';
 import 'package:agrimind/core/time/day_key.dart';
 import 'package:agrimind/features/assistant/assistant.dart';
 import 'package:agrimind/features/auth/auth.dart';
@@ -76,6 +78,8 @@ Future<void> pumpApp(
   AssistantRepository? assistantRepository,
   NotificationsRepository? notificationsRepository,
   FakeSessionController? sessionController,
+  FakePushMessaging? pushMessaging,
+  FakePushDevicesRepository? pushDevices,
   DateTime? now,
   List<Override> overrides = const [],
 }) async {
@@ -101,6 +105,12 @@ Future<void> pumpApp(
         fertilizerRepositoryProvider.overrideWithValue(FakeFertilizerRepository()),
         assistantRepositoryProvider.overrideWithValue(assistantRepository ?? FakeAssistantRepository()),
         notificationsRepositoryProvider.overrideWithValue(notificationsRepository ?? FakeNotificationsRepository()),
+        pushDevicesRepositoryProvider.overrideWithValue(pushDevices ?? FakePushDevicesRepository()),
+        if (pushMessaging != null) ...[
+          firebaseBootstrapProvider.overrideWithValue(const FirebaseBootstrap(pushReady: true)),
+          pushMessagingProvider.overrideWithValue(pushMessaging),
+          appVersionProvider.overrideWithValue(const AppVersion('0.2.0', '17')),
+        ],
         ...overrides,
       ],
       retry: (_, __) => null,
