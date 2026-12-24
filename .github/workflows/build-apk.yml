@@ -82,10 +82,10 @@ jobs:
         env:
           PROD_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
         run: |
-          # The committed prod.json holds a placeholder URL until the backend is deployed.
-          # Set the repository variable PROD_API_BASE_URL (Settings > Variables) to override it.
+          # The committed prod.json points at the Render API (agrimind-abdullah-api.onrender.com).
+          # The repository variable PROD_API_BASE_URL (Settings > Variables), if set, overrides the URL.
           if [[ -n "$PROD_API_BASE_URL" ]]; then
-            printf '{"APP_ENV":"prod","API_BASE_URL":"%s"}\n' "$PROD_API_BASE_URL" > env/prod.json
+            printf '{"APP_ENV":"prod","API_BASE_URL":"%s","SERVER_MAY_SLEEP":true}\n' "$PROD_API_BASE_URL" > env/prod.json
           fi
           echo "Prod API: $(grep -o '"API_BASE_URL":[^,}]*' env/prod.json)"
 

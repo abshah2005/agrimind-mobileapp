@@ -4,10 +4,15 @@ The app has two environments. Each is a JSON file of compile-time values passed 
 `--dart-define-from-file`. There are no Android flavors: one applicationId, one codebase.
 Only `lib/core/config/app_config.dart` reads these values.
 
+`SERVER_MAY_SLEEP` (prod: `true`) says the backend sleeps when idle (Render free plan, 15 minutes):
+timeouts allow for a cold start of up to a minute, the sign-in screen sends a `GET /health` as it
+opens to start the server early, and sign-in explains the wait if it takes more than a few seconds.
+Remove it once the API is on an always-on plan.
+
 | File | `APP_ENV` | `API_BASE_URL` | Build |
 |---|---|---|---|
 | `local.json` | `local` | `http://10.0.2.2:8000` (the host machine as seen from the Android emulator) | debug |
-| `prod.json` | `prod` | the deployed backend, HTTPS only | release |
+| `prod.json` | `prod` | `https://agrimind-abdullah-api.onrender.com` (Render, backend `DEPLOY.md`), HTTPS only | release |
 
 ## Running
 

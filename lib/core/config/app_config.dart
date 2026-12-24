@@ -18,6 +18,8 @@ abstract final class AppConfig {
   static const String _rawEnv = String.fromEnvironment('APP_ENV', defaultValue: 'local');
   static const String _rawApiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8000');
 
+  static const bool _serverMaySleep = bool.fromEnvironment('SERVER_MAY_SLEEP');
+
   static AppEnvironment get environment => AppEnvironment.parse(_rawEnv);
   static bool get isProd => environment == AppEnvironment.prod;
 
@@ -37,10 +39,18 @@ abstract final class AppConfig {
     }
   }
 
+  /// The backend runs on a plan that sleeps when idle (Render free: after 15 minutes without
+  /// requests). The first request after a nap waits while the server starts, up to about a
+  /// minute, so timeouts are longer and sign-in explains the wait. `SERVER_MAY_SLEEP` in the env file.
+  static bool get serverMaySleep => _serverMaySleep;
+
   // Networking
-  static const Duration connectTimeout = Duration(seconds: 10);
-  static const Duration receiveTimeout = Duration(seconds: 20);
-  static const Duration sendTimeout = Duration(seconds: 20);
+  static Duration get connectTimeout => Duration(seconds: serverMaySleep ? 30 : 10);
+  static Duration get receiveTimeout => Duration(seconds: serverMaySleep ? 75 : 20);
+  static Duration get sendTimeout => const Duration(seconds: 20);
+
+  /// How long sign-in waits before saying the server is waking up.
+  static const Duration wakeUpHintAfter = Duration(seconds: 6);
 
   /// Live farm data (sensor, pump) is refetched this often while a screen shows it.
   /// The backend logs sensors every 30 s, so polling faster shows nothing new.
