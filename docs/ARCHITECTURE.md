@@ -13,8 +13,8 @@ it over HTTPS and holds no business logic of its own. See [ADR-0001](adr/0001-ba
 | Blueprint piece | AgriMind |
 |---|---|
 | `core/firebase/*`, `firestore_refs.dart`, `firestore.rules` | Not used. Paths live in each repository; the contract is the backend's `docs/api/openapi.json` |
-| Firebase Auth, `authStateChanges()` stream | `POST /auth/login` → 8-hour bearer token in `flutter_secure_storage`; `SessionController` restores it on launch and ends the session on any 401 |
-| `FirebaseTokenInterceptor` (refresh + retry) | `AuthTokenInterceptor`: attaches the token; no refresh endpoint exists, so a 401 signs out |
+| Firebase Auth, `authStateChanges()` stream | `POST /auth/login` (`client: mobile`) → 15-minute access token in memory, rotating refresh token in `flutter_secure_storage` (backend ADR-0019); `SessionController` restores the session on launch and ends it on `SESSION_EXPIRED` |
+| `FirebaseTokenInterceptor` (refresh + retry) | `AuthTokenInterceptor` + `SessionRefresher`: renews the access token before it expires or after `ACCESS_TOKEN_EXPIRED`, one refresh at a time, through a separate Dio; retries the request once |
 | `firebase_error_mapper.dart` | `ApiErrorMapper` reads the backend error shape `{detail, error: {code, message, message_ur}}` |
 | Onboarding gate (profile missing) | Temporary-password gate: `mustChangePassword` forces `/change-password` |
 | Firestore offline cache | Screens keep their last loaded data; the offline banner informs. A local cache is a later phase |
@@ -37,8 +37,12 @@ only through its barrel file (`features/auth/auth.dart`).
 - `sessionProvider` (`AsyncNotifier<SessionState>`): `Authenticated(AppUser)` or
   `Unauthenticated(reason?)`. Restored from secure storage without a network call, so the app opens
   offline; confirmed with `GET /auth/me` in the background.
-- `TokenStore.unauthorized` fires when a request that carried the token gets 401 (expired, password
-  changed on another phone, account deactivated). The session ends with a reason shown on sign-in.
+- Access tokens last 15 minutes; `SessionRefresher` renews them with `POST /auth/refresh` and
+  stores the rotated refresh token. Refreshes are single-flight: presenting a replaced refresh
+  token more than 30 s later revokes the session on the backend.
+- `TokenStore.unauthorized` fires on `401 SESSION_EXPIRED` or a refused refresh (signed out
+  elsewhere, password changed, account deactivated, idle 30 days). The session ends with a reason
+  shown on sign-in. A refresh that gets no answer (offline) keeps the session.
 - `redirectFor()` in `app/router/app_router.dart` is the only access rule, a pure function tested
   case by case in `test/app/router_redirect_test.dart`. Screens never check sign-in state.
 

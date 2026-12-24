@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (unreleased): backend catch-up, mobile notes 0001 to 0006
+
+Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mobile-changes/`.
+
+- **Note 0001, sessions with refresh tokens (breaking on the backend):** sign-in asks for a
+  `mobile` session and names the phone (`device_info_plus`). The rotating refresh token is in
+  secure storage; the 15-minute access token is in memory and renewed one refresh at a time,
+  before it expires or after `401 ACCESS_TOKEN_EXPIRED` (the request is retried once).
+  `SESSION_EXPIRED` or a refused refresh signs out; no answer while refreshing does not.
+  Sign-out calls `POST /auth/logout`. A password change stores the new session. Builds from
+  before refresh tokens sign in once more. New: More → Signed-in devices (sign out one or all
+  others).
+
 ## 0.1.0 (unreleased)
 
 - Project foundation: Flutter 3.47.5, Android-only, Kotlin DSL Gradle, release signing from CI secrets,

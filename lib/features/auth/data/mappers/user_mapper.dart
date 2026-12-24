@@ -1,4 +1,6 @@
+import '../../../../core/network/json.dart';
 import '../../models/app_user.dart';
+import '../../models/device_session.dart';
 import '../dto/user_dto.dart';
 
 extension UserDtoMapper on UserDto {
@@ -18,5 +20,18 @@ extension AppUserMapper on AppUser {
         role: role.name,
         mustChangePassword: mustChangePassword,
         farmerAddress: farmerAddress,
+      );
+}
+
+extension DeviceSessionDtoMapper on DeviceSessionDto {
+  DeviceSession toModel() => DeviceSession(
+        id: json.str('session_id'),
+        isMobile: json.strOrNull('client') == 'mobile',
+        isCurrent: json.boolOrNull('current') ?? false,
+        createdAt: json.dateTime('created_at'),
+        lastUsedAt: json.dateTime('last_used_at'),
+        deviceName: json.strOrNull('device_name'),
+        userAgent: json.strOrNull('user_agent'),
+        receivesPush: json.boolOrNull('push') ?? false,
       );
 }

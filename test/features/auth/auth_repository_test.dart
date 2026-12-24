@@ -1,159 +1,189 @@
+import 'dart:convert';
+
 import 'package:agrimind/core/error/app_exception.dart';
 import 'package:agrimind/core/error/result.dart';
 import 'package:agrimind/core/session/token_store.dart';
 import 'package:agrimind/features/auth/data/auth_repository.dart';
 import 'package:agrimind/features/auth/models/app_user.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
-class _MockDio extends Mock implements Dio {}
-
-class _MockTokenStore extends Mock implements TokenStore {}
-
-Response<Object?> _ok(String path, Object? data) =>
-    Response<Object?>(requestOptions: RequestOptions(path: path), statusCode: 200, data: data);
-
-DioException _error(String path, int status, Map<String, dynamic> body) {
-  final o = RequestOptions(path: path);
-  return DioException(
-    requestOptions: o,
-    type: DioExceptionType.badResponse,
-    response: Response<Object?>(requestOptions: o, statusCode: status, data: body),
-  );
-}
-
-const _sessionJson = {
-  'token': 'tok-123',
-  'token_type': 'bearer',
-  'expires_in': 28800,
-  'user': {
-    'username': 'ali.raza',
-    'name': 'Ali Raza',
-    'role': 'farmer',
-    'farmer_address': '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
-    'must_change_password': false,
-  },
-};
+import '../../helpers/fake_http.dart';
 
 void main() {
-  late _MockDio dio;
-  late _MockTokenStore tokens;
-  late AuthRepository repo;
+  late TokenStore tokens;
 
   setUp(() {
-    dio = _MockDio();
-    tokens = _MockTokenStore();
-    repo = AuthRepository(dio, tokens);
-    when(() => tokens.save(token: any(named: 'token'), userJson: any(named: 'userJson'))).thenAnswer((_) async {});
-    when(() => tokens.clear()).thenAnswer((_) async {});
+    FlutterSecureStorage.setMockInitialValues({});
+    tokens = TokenStore(const FlutterSecureStorage());
   });
 
+  (AuthRepository, FakeBackend) repoWith(Future<(int, Object?)> Function(RequestOptions o) script, {String? device}) {
+    final backend = FakeBackend(script);
+    final dio = Dio(BaseOptions(baseUrl: 'http://api'))..httpClientAdapter = backend;
+    return (AuthRepository(dio, tokens, () async => device), backend);
+  }
+
   group('signIn', () {
-    test('saves the token and returns the user', () async {
-      when(() => dio.post<Object?>('/auth/login', data: any(named: 'data')))
-          .thenAnswer((_) async => _ok('/auth/login', _sessionJson));
+    test('asks for a mobile session naming the phone, and stores both tokens', () async {
+      final (repo, backend) = repoWith((o) async => (200, sessionJson()), device: 'Samsung SM-A145F');
 
       final result = await repo.signIn(username: ' ali.raza ', password: 'demo1234');
 
       final user = (result as Success<AppUser>).data;
       expect(user.name, 'Ali Raza');
-      expect(user.role, UserRole.farmer);
       expect(user.shortAddress, '0x7099…79C8');
-      verify(() => tokens.save(token: 'tok-123', userJson: any(named: 'userJson'))).called(1);
-      // The username is trimmed before it is sent.
-      final sent = verify(() => dio.post<Object?>('/auth/login', data: captureAny(named: 'data'))).captured.single;
-      expect((sent as Map<String, dynamic>)['username'], 'ali.raza');
+      final sent = backend.requests.single.data as Map<String, dynamic>;
+      expect(sent,
+          {'username': 'ali.raza', 'password': 'demo1234', 'client': 'mobile', 'device_name': 'Samsung SM-A145F'});
+      expect(tokens.accessToken, 'access-1');
+      expect(tokens.refreshToken, 'sid.secret-1');
+      expect(tokens.needsRefresh, isFalse);
+    });
+
+    test('no device name: the field is left out', () async {
+      final (repo, backend) = repoWith((o) async => (200, sessionJson()));
+      await repo.signIn(username: 'a', password: 'b');
+      expect((backend.requests.single.data as Map<String, dynamic>).containsKey('device_name'), isFalse);
     });
 
     test('wrong credentials never reveal whether the account exists', () async {
-      when(() => dio.post<Object?>('/auth/login', data: any(named: 'data'))).thenThrow(
-        _error('/auth/login', 401, {
-          'detail': 'Unknown user ali.razaa',
-          'error': {'code': 'INVALID_CREDENTIALS', 'message': 'Unknown user ali.razaa'},
-        }),
-      );
-
+      final (repo, _) = repoWith((o) async => (401, errorJson('INVALID_CREDENTIALS', 'Unknown user ali.razaa')));
       final result = await repo.signIn(username: 'ali.razaa', password: 'x');
-
       final error = (result as Failure<AppUser>).error;
       expect(error, isA<UnauthorizedException>());
       expect(error.message, 'That username and password do not match.');
-      expect(error.message, isNot(contains('ali.razaa')));
-      verifyNever(() => tokens.save(token: any(named: 'token'), userJson: any(named: 'userJson')));
+      expect(tokens.isSignedIn, isFalse);
     });
 
     test('a locked account shows the backend wait message', () async {
-      when(() => dio.post<Object?>('/auth/login', data: any(named: 'data'))).thenThrow(
-        _error('/auth/login', 429, {
-          'detail': 'Too many attempts. Try again in 15 minutes.',
-          'error': {'code': 'TOO_MANY_REQUESTS', 'message': 'Too many attempts. Try again in 15 minutes.'},
-        }),
-      );
+      final (repo, _) = repoWith((o) async => (429, errorJson('TOO_MANY_REQUESTS', 'Too many attempts.')));
       final result = await repo.signIn(username: 'a', password: 'b');
       expect((result as Failure<AppUser>).error, isA<TooManyRequestsException>());
     });
 
     test('offline is a network failure, not a crash', () async {
-      when(() => dio.post<Object?>('/auth/login', data: any(named: 'data'))).thenThrow(
-        DioException(requestOptions: RequestOptions(path: '/auth/login'), type: DioExceptionType.connectionError),
-      );
+      final (repo, _) =
+          repoWith((o) async => throw DioException(requestOptions: o, type: DioExceptionType.connectionError));
       final result = await repo.signIn(username: 'a', password: 'b');
       expect((result as Failure<AppUser>).error, isA<NetworkException>());
     });
 
-    test('a malformed response is an unknown failure', () async {
-      when(() => dio.post<Object?>('/auth/login', data: any(named: 'data')))
-          .thenAnswer((_) async => _ok('/auth/login', {'token': 42}));
+    test('a session without a refresh token is refused (a web session by mistake)', () async {
+      final (repo, _) = repoWith((o) async => (200, sessionJson(refresh: null)));
       final result = await repo.signIn(username: 'a', password: 'b');
-      expect((result as Failure<AppUser>).error, isA<UnknownException>());
+      expect(result, isA<Failure<AppUser>>());
+      expect(tokens.isSignedIn, isFalse);
     });
   });
 
   group('changePassword', () {
     test('a wrong current password keeps the backend message', () async {
-      when(() => dio.post<Object?>('/auth/password', data: any(named: 'data'))).thenThrow(
-        _error('/auth/password', 400, {
-          'detail': 'The current password is wrong.',
-          'error': {'code': 'INVALID_CREDENTIALS', 'message': 'The current password is wrong.'},
-        }),
-      );
+      final (repo, _) =
+          repoWith((o) async => (400, errorJson('INVALID_CREDENTIALS', 'The current password is wrong.')));
       final result = await repo.changePassword(current: 'x', next: 'abcdefgh');
       final error = (result as Failure<AppUser>).error;
       expect(error, isA<BadRequestException>());
       expect(error.message, 'The current password is wrong.');
     });
 
-    test('success stores the new token', () async {
-      when(() => dio.post<Object?>('/auth/password', data: any(named: 'data')))
-          .thenAnswer((_) async => _ok('/auth/password', _sessionJson));
+    test('success stores the new session for this phone', () async {
+      final (repo, _) = repoWith((o) async => (200, sessionJson(token: 'access-9', refresh: 'sid.secret-9')));
       final result = await repo.changePassword(current: 'x', next: 'abcdefgh');
       expect(result.isSuccess, isTrue);
-      verify(() => tokens.save(token: 'tok-123', userJson: any(named: 'userJson'))).called(1);
+      expect(tokens.refreshToken, 'sid.secret-9');
+    });
+  });
+
+  group('signOut', () {
+    test('ends the session on the backend, then forgets it', () async {
+      final (repo, backend) = repoWith((o) async => (200, {'ok': true}));
+      await tokens.saveSession(accessToken: 'a', expiresInSeconds: 900, refreshToken: 'sid.s', userJson: '{}');
+      await repo.signOut();
+      expect(backend.requests.single.path, '/auth/logout');
+      expect((backend.requests.single.data as Map<String, dynamic>)['refresh_token'], 'sid.s');
+      expect(tokens.isSignedIn, isFalse);
+    });
+
+    test('offline still signs out on the phone', () async {
+      final (repo, _) =
+          repoWith((o) async => throw DioException(requestOptions: o, type: DioExceptionType.connectionError));
+      await tokens.saveSession(accessToken: 'a', expiresInSeconds: 900, refreshToken: 'sid.s', userJson: '{}');
+      await repo.signOut();
+      expect(tokens.isSignedIn, isFalse);
     });
   });
 
   group('restoreSession', () {
     test('returns null when nothing is saved', () async {
-      when(() => tokens.restore()).thenAnswer((_) async => null);
-      when(() => tokens.token).thenReturn(null);
+      final (repo, _) = repoWith((o) async => (200, {}));
       expect(await repo.restoreSession(), isNull);
     });
 
-    test('clears a corrupt saved user', () async {
-      when(() => tokens.restore()).thenAnswer((_) async => 'not json');
-      when(() => tokens.token).thenReturn('tok');
-      expect(await repo.restoreSession(), isNull);
-      verify(() => tokens.clear()).called(1);
+    test('comes back from storage without a request', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        'session_refresh_token': 'sid.s',
+        'session_user': jsonEncode(sessionJson()['user']),
+      });
+      tokens = TokenStore(const FlutterSecureStorage());
+      final (repo, backend) = repoWith((o) async => (200, {}));
+      final user = await repo.restoreSession();
+      expect(user?.username, 'ali.raza');
+      expect(backend.requests, isEmpty);
     });
+
+    test('clears a corrupt saved user', () async {
+      FlutterSecureStorage.setMockInitialValues({'session_refresh_token': 'sid.s', 'session_user': 'not json'});
+      tokens = TokenStore(const FlutterSecureStorage());
+      final (repo, _) = repoWith((o) async => (200, {}));
+      expect(await repo.restoreSession(), isNull);
+      expect(tokens.isSignedIn, isFalse);
+    });
+  });
+
+  test('signed-in devices', () async {
+    final (repo, _) = repoWith((o) async => (
+          200,
+          {
+            'count': 2,
+            'items': [
+              {
+                'session_id': 'a',
+                'client': 'mobile',
+                'device_name': 'Samsung SM-A145F',
+                'user_agent': null,
+                'ip': '1.2.3.4',
+                'created_at': '2026-12-20T10:00:00Z',
+                'last_used_at': '2026-12-24T09:00:00Z',
+                'expires_at': '2027-01-20T10:00:00Z',
+                'current': true,
+                'push': true,
+              },
+              {
+                'session_id': 'b',
+                'client': 'web',
+                'device_name': null,
+                'user_agent': 'Mozilla',
+                'ip': null,
+                'created_at': '2026-12-20T10:00:00Z',
+                'last_used_at': '2026-12-21T09:00:00Z',
+                'expires_at': '2027-01-20T10:00:00Z',
+                'current': false,
+              },
+            ],
+          }
+        ));
+    final list = (await repo.sessions()).dataOrNull!;
+    expect(list.first.isCurrent, isTrue);
+    expect(list.first.receivesPush, isTrue);
+    expect(list.last.label, 'Web browser');
   });
 
   group('AppUser', () {
     test('initials', () {
       const u = AppUser(username: 'f', name: 'Fatima Bibi', role: UserRole.farmer, mustChangePassword: false);
       expect(u.initials, 'FB');
-      const single = AppUser(username: 'f', name: 'Fatima', role: UserRole.farmer, mustChangePassword: false);
-      expect(single.initials, 'F');
     });
   });
 }

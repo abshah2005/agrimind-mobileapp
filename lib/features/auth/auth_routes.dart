@@ -6,6 +6,10 @@ abstract final class AuthRoutes {
   /// Forced after signing in with a temporary password (no nav bar, no way around it).
   static const String changePassword = '/change-password';
 
+  /// Signed-in devices, under the More tab.
+  static const String devicesSegment = 'devices';
+  static const String devices = '/more/$devicesSegment';
+
   /// Reachable while signed out.
   static const Set<String> publicRoutes = {login};
 }

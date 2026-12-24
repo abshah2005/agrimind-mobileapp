@@ -3,24 +3,42 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../session/session_refresher.dart';
 import '../session/token_store.dart';
 import 'auth_token_interceptor.dart';
 import 'debug_log_interceptor.dart';
 
-/// The one HTTP client for the AgriMind backend. Repositories get it from here.
-final dioProvider = Provider<Dio>((ref) {
-  final dio = Dio(
-    BaseOptions(
+/// Options every AgriMind client shares (the main one and the bare session client).
+BaseOptions agrimindBaseOptions() => BaseOptions(
       baseUrl: AppConfig.apiBaseUrl,
       connectTimeout: AppConfig.connectTimeout,
       receiveTimeout: AppConfig.receiveTimeout,
       sendTimeout: AppConfig.sendTimeout,
       contentType: Headers.jsonContentType,
       responseType: ResponseType.json,
-      headers: const {'Accept': 'application/json'},
-    ),
+      headers: {'Accept': 'application/json'},
+    );
+
+/// A client without the auth interceptor: refreshes and the one retry after a refresh go
+/// through it, so they can never loop.
+final sessionDioProvider = Provider<Dio>((ref) {
+  final dio = Dio(agrimindBaseOptions());
+  if (kDebugMode) dio.interceptors.add(DebugLogInterceptor());
+  ref.onDispose(dio.close);
+  return dio;
+});
+
+final sessionRefresherProvider = Provider<SessionRefresher>(
+  (ref) => SessionRefresher(ref.watch(tokenStoreProvider), ref.watch(sessionDioProvider)),
+);
+
+/// The one HTTP client for the AgriMind backend. Repositories get it from here.
+final dioProvider = Provider<Dio>((ref) {
+  final dio = Dio(agrimindBaseOptions());
+  dio.interceptors.add(
+    AuthTokenInterceptor(
+        ref.watch(tokenStoreProvider), ref.watch(sessionRefresherProvider), ref.watch(sessionDioProvider)),
   );
-  dio.interceptors.add(AuthTokenInterceptor(ref.watch(tokenStoreProvider)));
   if (kDebugMode) dio.interceptors.add(DebugLogInterceptor());
   ref.onDispose(dio.close);
   return dio;

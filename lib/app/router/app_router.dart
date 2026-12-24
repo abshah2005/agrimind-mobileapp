@@ -115,6 +115,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   pageBuilder: (_, s) => AppPages.sharedAxis(s, const ChangePasswordScreen(forced: false)),
                 ),
                 GoRoute(
+                  path: AuthRoutes.devicesSegment,
+                  pageBuilder: (_, s) => AppPages.sharedAxis(s, const DevicesScreen()),
+                ),
+                GoRoute(
                   path: FieldsRoutes.myFieldSegment,
                   pageBuilder: (_, s) => AppPages.sharedAxis(s, const MyFieldScreen()),
                 ),

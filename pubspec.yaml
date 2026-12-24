@@ -24,6 +24,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0 # session token (Android Keystore), never SharedPreferences
   shared_preferences: ^2.5.6      # device-local prefs only (theme, selected field)
   # Device / platform
+  device_info_plus: ^13.3.0       # phone name for "signed-in devices" (sent at sign-in)
   geolocator: ^14.0.1             # "Use my location" for a field (permission asked at first use)
   url_launcher: ^6.3.3            # open ledger transactions in the block explorer
   # UI

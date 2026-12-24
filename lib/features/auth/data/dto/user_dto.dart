@@ -33,17 +33,52 @@ class UserDto {
       };
 }
 
-/// Wire format of `SessionOut` (POST /auth/login, POST /auth/password).
+/// Wire format of `SessionOut` (POST /auth/login, /auth/refresh, /auth/password).
 class SessionDto {
-  const SessionDto({required this.token, required this.expiresIn, required this.user});
+  const SessionDto({
+    required this.token,
+    required this.expiresIn,
+    required this.user,
+    required this.userJson,
+    this.sessionId,
+    this.refreshToken,
+    this.refreshExpiresIn,
+  });
 
   factory SessionDto.fromJson(Json json) => SessionDto(
         token: json.str('token'),
-        expiresIn: json.intOrNull('expires_in') ?? 0,
+        expiresIn: json.intOrNull('expires_in') ?? 900,
         user: UserDto.fromJson(json.obj('user')),
+        userJson: json.obj('user'),
+        sessionId: json.strOrNull('session_id'),
+        refreshToken: json.strOrNull('refresh_token'),
+        refreshExpiresIn: json.intOrNull('refresh_expires_in'),
       );
 
+  /// The access token (15 minutes).
   final String token;
   final int expiresIn;
   final UserDto user;
+
+  /// The user object exactly as sent, so fields added by later backends survive in storage.
+  final Json userJson;
+  final String? sessionId;
+
+  /// Rotating refresh token for this phone. Null only when a refresh was answered from the
+  /// grace window (never on sign-in).
+  final String? refreshToken;
+  final int? refreshExpiresIn;
+}
+
+/// Wire format of `AuthSessionOut` (GET /auth/sessions).
+class DeviceSessionDto {
+  const DeviceSessionDto(this.json);
+
+  factory DeviceSessionDto.fromJson(Json json) {
+    json.str('session_id');
+    json.dateTime('last_used_at');
+    return DeviceSessionDto(json);
+  }
+
+  final Json json;
 }

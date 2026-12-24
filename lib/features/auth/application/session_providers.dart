@@ -9,12 +9,14 @@ import '../data/auth_repository.dart';
 import '../models/app_user.dart';
 import 'session_state.dart';
 
-/// App-wide session. Firebase is not used for auth: the AgriMind backend issues an 8-hour
-/// bearer token with no refresh endpoint, so the session is:
+/// App-wide session (backend ADR-0019). Firebase is not used for sign-in: the AgriMind backend
+/// issues a 15-minute access token and a rotating refresh token, and the session is:
 ///
 /// 1. restored from secure storage on launch (instant, works offline),
-/// 2. confirmed in the background with GET /auth/me (picks up profile changes),
-/// 3. ended when any request carrying the token gets 401 (TokenStore.unauthorized).
+/// 2. confirmed in the background with GET /auth/me, whose request also renews the access
+///    token through the interceptor (and picks up profile changes such as a new wallet),
+/// 3. ended when the backend says so (`SESSION_EXPIRED`, a refused refresh), reported through
+///    TokenStore.unauthorized.
 ///
 /// ViewModels call [signIn] / [signOut]; the router redirects on the state change.
 /// ViewModels never navigate after auth.

@@ -138,6 +138,13 @@ class MoreScreen extends ConsumerWidget {
                     onTap: () => ref.read(themeModeProvider.notifier).set(ThemeMode.system),
                   ),
                 MenuRow(
+                  icon: Icons.devices_rounded,
+                  title: 'Signed-in devices',
+                  subtitle: 'Sign out a lost phone',
+                  onTap: () => context.go(AuthRoutes.devices),
+                  showChevron: true,
+                ),
+                MenuRow(
                   icon: AppIcons.lock,
                   title: 'Change password',
                   subtitle: 'Signs out your other phones',
