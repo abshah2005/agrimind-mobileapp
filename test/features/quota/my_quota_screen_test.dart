@@ -1,7 +1,9 @@
 import 'package:agrimind/features/auth/auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fakes.dart';
 import '../../helpers/test_app.dart';
 
 final _vertical = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
@@ -58,5 +60,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Water use'), findsNothing);
     expect(find.text('Quota set'), findsOneWidget);
+  });
+
+  testWidgets('a new wallet from /auth/me moves the quota to it (fields stay)', (tester) async {
+    final quota = FakeQuotaRepository();
+    final session = FakeSessionController(const Authenticated(demoFarmer));
+    await pumpApp(tester, session: const Authenticated(demoFarmer), quotaRepository: quota, sessionController: session);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('More')));
+    await tester.pumpAndSettle();
+    expect(quota.askedFor.last, demoFarmer.farmerAddress);
+
+    const moved = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC';
+    session.state = const AsyncData(Authenticated(AppUser(
+      username: 'ali.raza',
+      name: 'Ali Raza',
+      role: UserRole.farmer,
+      mustChangePassword: false,
+      farmerAddress: moved,
+    )));
+    await tester.pumpAndSettle();
+    expect(quota.askedFor.last, moved);
   });
 }

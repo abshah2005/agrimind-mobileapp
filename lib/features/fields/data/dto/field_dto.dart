@@ -16,6 +16,8 @@ class FieldDto {
     required this.isActive,
     this.deviceId,
     this.locationName,
+    this.ownerUsername,
+    this.ownerName,
     this.latitude,
     this.longitude,
   });
@@ -34,6 +36,8 @@ class FieldDto {
         isActive: json.boolOrNull('is_active') ?? true,
         deviceId: json.strOrNull('device_id'),
         locationName: json.strOrNull('location_name'),
+        ownerUsername: json.strOrNull('owner_username'),
+        ownerName: json.strOrNull('owner_name'),
         latitude: json.dblOrNull('latitude'),
         longitude: json.dblOrNull('longitude'),
       );
@@ -51,6 +55,10 @@ class FieldDto {
   final bool isActive;
   final String? deviceId;
   final String? locationName;
+
+  /// The farmer account that owns the field (backend ADR-0023).
+  final String? ownerUsername;
+  final String? ownerName;
   final double? latitude;
   final double? longitude;
 }

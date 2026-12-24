@@ -25,6 +25,8 @@ class Field {
     required this.deviceOnline,
     this.deviceId,
     this.locationName,
+    this.ownerUsername,
+    this.ownerName,
     this.latitude,
     this.longitude,
   });
@@ -47,6 +49,11 @@ class Field {
   final String? deviceId;
   final bool deviceOnline;
   final String? locationName;
+
+  /// The farmer account that owns the field. Fields belong to accounts, not wallets: a farmer
+  /// moved to a new wallet keeps them (backend ADR-0023).
+  final String? ownerUsername;
+  final String? ownerName;
 
   /// Field location; null = not set (the default region's weather is used).
   final double? latitude;
@@ -80,13 +87,14 @@ class Field {
       other.deviceId == deviceId &&
       other.deviceOnline == deviceOnline &&
       other.locationName == locationName &&
+      other.ownerUsername == ownerUsername &&
       other.sownOn == sownOn &&
       other.latitude == latitude &&
       other.longitude == longitude;
 
   @override
   int get hashCode => Object.hash(id, name, crop, cropDay, areaAcre, pumpMode, pumpRunning, deviceId, deviceOnline,
-      locationName, sownOn, latitude, longitude);
+      locationName, ownerUsername, sownOn, latitude, longitude);
 }
 
 /// A field's sensor node as the backend sees it.

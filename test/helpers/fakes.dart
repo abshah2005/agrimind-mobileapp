@@ -227,9 +227,13 @@ class FakeQuotaRepository implements QuotaRepository {
         ),
       ]);
 
+  final List<String> askedFor = [];
+
   @override
-  Future<Result<SeasonQuota>> forFarmer(String farmerAddress) async =>
-      fail ? const Failure(ServerException('Ledger unreachable', 503)) : const Success(fx.quota);
+  Future<Result<SeasonQuota>> forFarmer(String farmerAddress) async {
+    askedFor.add(farmerAddress);
+    return fail ? const Failure(ServerException('Ledger unreachable', 503)) : const Success(fx.quota);
+  }
 }
 
 /// A pump that behaves like the backend: start may be refused, a started run can be stopped.

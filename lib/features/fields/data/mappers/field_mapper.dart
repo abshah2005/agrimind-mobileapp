@@ -18,6 +18,8 @@ extension FieldDtoMapper on FieldDto {
         deviceOnline: deviceOnline,
         deviceId: deviceId,
         locationName: locationName,
+        ownerUsername: ownerUsername,
+        ownerName: ownerName,
         latitude: latitude,
         longitude: longitude,
       );

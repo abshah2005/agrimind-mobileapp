@@ -22,6 +22,8 @@ void main() {
     'latitude': null,
     'longitude': null,
     'location_name': null,
+    'owner_username': 'ali.raza',
+    'owner_name': 'Ali Raza',
   };
 
   test('parses a field list item', () {
@@ -33,6 +35,8 @@ void main() {
     expect(f.sownOn.value, '2026-11-10');
     expect(f.readingsSimulated, isFalse);
     expect(f.summary, 'Carrot · 3 acres · sensor online');
+    expect(f.ownerUsername, 'ali.raza');
+    expect(f.ownerName, 'Ali Raza');
   });
 
   test('missing optional fields fall back safely', () {
@@ -49,6 +53,7 @@ void main() {
     expect(f.hasDevice, isFalse);
     expect(f.readingsSimulated, isTrue);
     expect(f.summary, 'Cabbage · 2.5 acres · no sensor');
+    expect(f.ownerUsername, isNull);
   });
 
   test('a wrongly typed required field is a FormatException', () {

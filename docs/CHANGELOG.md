@@ -33,6 +33,10 @@ Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mo
   notices while the app is open show as an in-app banner (M-InApp). Settings gain "On this phone"
   switches, quiet hours (Off, 10 pm to 6 am, 9 pm to 7 am, 11 pm to 5 am) and "Send test
   notification". Without Google Play services push is off and the inbox still works.
+- **Note 0005, data ownership:** fields carry `owner_username` / `owner_name`. The wallet is not the
+  user's identity: the app identifies the farmer by username and reads the current
+  `farmer_address` from `GET /auth/me` on every launch, so quota follows a wallet change.
+  `Wallet.same` compares addresses case-insensitively (EIP-55 from the server).
 
 ## 0.1.0 (unreleased)
 
