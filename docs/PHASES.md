@@ -14,4 +14,4 @@ Screens come from the design canvas (mobile artboards M-*, light and dark).
 | 6 | My field + My quota | M-Field, M-Quota | `GET/PATCH/DELETE /fields/{id}`, `/crops`, `/quota/{address}`, `/activity`, `/fields/{id}/events` | ✅ |
 | 7 | Assistant chat | (More → Assistant; no artboard, built from the design system and the web dashboard's assistant) | `/chat/stream` (SSE), `/chat/conversations`, `/chat/replies/{id}/feedback`, `/assistant/actions/*` | ✅ |
 | 8 | Hardening: offline read cache, Urdu strings, accessibility pass, release signing | all | | next |
-| 9 | Notifications (last: the backend notification engine is not built yet; the design is ready) | M-Perm, M-Push, M-InApp, M-Notifs, M-NSettings | FCM + alerts API (backend backlog A5) | waiting on backend |
+| 9 | Notifications (last: the backend notification engine is not built yet; the design is ready) | M-Perm, M-Push, M-InApp, M-Notifs, M-NSettings | `/notifications/*`, `/push-devices`, FCM (backend ADR-0021, ADR-0022) | in progress (inbox done) |

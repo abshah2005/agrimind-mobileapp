@@ -8,6 +8,9 @@ class UserDto {
     required this.role,
     required this.mustChangePassword,
     this.farmerAddress,
+    this.preferredLanguage,
+    this.quietHoursStart,
+    this.quietHoursEnd,
   });
 
   factory UserDto.fromJson(Json json) => UserDto(
@@ -16,6 +19,9 @@ class UserDto {
         role: json.str('role'),
         mustChangePassword: json.boolOrNull('must_change_password') ?? false,
         farmerAddress: json.strOrNull('farmer_address'),
+        preferredLanguage: json.strOrNull('preferred_language'),
+        quietHoursStart: json.intOrNull('quiet_hours_start'),
+        quietHoursEnd: json.intOrNull('quiet_hours_end'),
       );
 
   final String username;
@@ -23,6 +29,9 @@ class UserDto {
   final String role;
   final bool mustChangePassword;
   final String? farmerAddress;
+  final String? preferredLanguage;
+  final int? quietHoursStart;
+  final int? quietHoursEnd;
 
   Json toJson() => {
         'username': username,
@@ -30,6 +39,9 @@ class UserDto {
         'role': role,
         'must_change_password': mustChangePassword,
         'farmer_address': farmerAddress,
+        'preferred_language': preferredLanguage,
+        'quiet_hours_start': quietHoursStart,
+        'quiet_hours_end': quietHoursEnd,
       };
 }
 

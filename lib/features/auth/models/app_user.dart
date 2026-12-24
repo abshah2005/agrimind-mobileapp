@@ -1,5 +1,25 @@
 import 'package:flutter/foundation.dart';
 
+/// The language the backend renders notices in (`UserOut.preferred_language`). The app shows
+/// those texts as sent and never translates them.
+enum AppLanguage {
+  en('en', 'English'),
+  romanUrdu('roman_ur', 'Roman Urdu'),
+  urdu('ur', 'اردو');
+
+  const AppLanguage(this.code, this.label);
+
+  final String code;
+  final String label;
+
+  /// Urdu script reads right to left.
+  bool get isRtl => this == urdu;
+
+  /// Farmers start in Roman Urdu; that is also the answer for a missing or unknown value.
+  static AppLanguage parse(String? raw) =>
+      AppLanguage.values.firstWhere((l) => l.code == raw, orElse: () => AppLanguage.romanUrdu);
+}
+
 enum UserRole {
   farmer,
   government;
@@ -17,6 +37,9 @@ class AppUser {
     required this.role,
     required this.mustChangePassword,
     this.farmerAddress,
+    this.language = AppLanguage.romanUrdu,
+    this.quietHoursStart,
+    this.quietHoursEnd,
   });
 
   final String username;
@@ -24,8 +47,18 @@ class AppUser {
   final UserRole role;
   final bool mustChangePassword;
 
-  /// The farmer's wallet address on the quota ledger. Null for government accounts.
+  /// The farmer's current wallet on the quota ledger; null for government accounts. It can
+  /// change (the department can move a farmer to a new wallet), so it is never the user's
+  /// identity: [username] is (backend ADR-0023).
   final String? farmerAddress;
+
+  final AppLanguage language;
+
+  /// Quiet hours for non-urgent phone notifications, Pakistan time (0 to 23); both null = off.
+  final int? quietHoursStart;
+  final int? quietHoursEnd;
+
+  bool get hasQuietHours => quietHoursStart != null && quietHoursEnd != null;
 
   bool get isFarmer => role == UserRole.farmer;
 
@@ -52,8 +85,12 @@ class AppUser {
       other.name == name &&
       other.role == role &&
       other.mustChangePassword == mustChangePassword &&
-      other.farmerAddress == farmerAddress;
+      other.farmerAddress == farmerAddress &&
+      other.language == language &&
+      other.quietHoursStart == quietHoursStart &&
+      other.quietHoursEnd == quietHoursEnd;
 
   @override
-  int get hashCode => Object.hash(username, name, role, mustChangePassword, farmerAddress);
+  int get hashCode =>
+      Object.hash(username, name, role, mustChangePassword, farmerAddress, language, quietHoursStart, quietHoursEnd);
 }

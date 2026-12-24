@@ -6,6 +6,7 @@ import 'package:dio/dio.dart' show CancelToken;
 import 'package:agrimind/features/fields/fields.dart';
 import 'package:agrimind/features/pump/pump.dart';
 import 'package:agrimind/features/irrigation/irrigation.dart';
+import 'package:agrimind/features/notifications/notifications.dart';
 import 'package:agrimind/features/prices/prices.dart';
 import 'package:agrimind/features/quota/quota.dart';
 import 'package:agrimind/core/time/day_key.dart';
@@ -439,5 +440,72 @@ class FakeAssistantRepository implements AssistantRepository {
   Future<Result<AssistantAction>> cancel(String id) async {
     cancelled.add(id);
     return Success(_action(ActionStatus.cancelled));
+  }
+}
+
+/// An inbox with one page of three notices (two unread) and a second page of one.
+class FakeNotificationsRepository implements NotificationsRepository {
+  final List<int> read = [];
+  int readAllCalls = 0;
+  final List<List<NotificationPreference>> saved = [];
+
+  static AppNotification notice(int id,
+          {bool unread = true, String screen = 'pump', DateTime? at, String sev = 'warn'}) =>
+      AppNotification(
+        id: id,
+        category: 'pump',
+        kind: 'pump.finished',
+        severity: NoticeSeverity.parse(sev),
+        title: 'Notice $id',
+        body: 'Body $id',
+        link: NoticeLink(screen: NoticeScreen.parse(screen), fieldId: 1),
+        createdAt: at ?? DateTime.utc(2026, 12, 11, 11, 59 - id),
+        fieldId: 1,
+        readAt: unread ? null : DateTime.utc(2026, 12, 11, 12),
+      );
+
+  List<AppNotification> get _first => [
+        notice(1, unread: readAllCalls == 0 && !read.contains(1)),
+        notice(2, screen: 'quota', sev: 'good', unread: readAllCalls == 0 && !read.contains(2)),
+        notice(3, unread: false, at: DateTime.utc(2026, 12, 9, 8)),
+      ];
+
+  int get _unread => _first.where((n) => !n.isRead).length;
+
+  @override
+  Future<Result<NotificationPage>> page({String? cursor, int limit = 30, bool unreadOnly = false}) async {
+    if (cursor == 'p2') {
+      return Success(
+          NotificationPage(items: [notice(4, unread: false, at: DateTime.utc(2026, 12, 1, 8))], unread: _unread));
+    }
+    final items = unreadOnly ? _first.where((n) => !n.isRead).toList() : _first;
+    return Success(NotificationPage(items: items, unread: _unread, nextCursor: unreadOnly ? null : 'p2'));
+  }
+
+  @override
+  Future<Result<int>> unreadCount() async => Success(_unread);
+
+  @override
+  Future<Result<AppNotification>> markRead(int id) async {
+    read.add(id);
+    return Success(notice(id, unread: false));
+  }
+
+  @override
+  Future<Result<int>> markAllRead() async {
+    readAllCalls++;
+    return const Success(2);
+  }
+
+  @override
+  Future<Result<List<NotificationPreference>>> preferences() async => const Success([
+        NotificationPreference(category: 'pump', label: 'Pump events', locked: false, inApp: true, push: true),
+        NotificationPreference(category: 'account', label: 'Account', locked: true, inApp: true, push: true),
+      ]);
+
+  @override
+  Future<Result<List<NotificationPreference>>> savePreferences(List<NotificationPreference> items) async {
+    saved.add(items);
+    return Success(items);
   }
 }

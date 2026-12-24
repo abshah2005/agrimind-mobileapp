@@ -1,6 +1,7 @@
 import 'package:agrimind/app/app.dart';
 import 'package:agrimind/core/connectivity/connectivity_provider.dart';
 import 'package:agrimind/core/prefs/local_prefs.dart';
+import 'package:agrimind/core/error/result.dart';
 import 'package:agrimind/core/time/day_key.dart';
 import 'package:agrimind/features/assistant/assistant.dart';
 import 'package:agrimind/features/auth/auth.dart';
@@ -8,6 +9,7 @@ import 'package:agrimind/features/fertilizer/fertilizer.dart';
 import 'package:agrimind/features/fields/fields.dart';
 import 'package:agrimind/features/pump/pump.dart';
 import 'package:agrimind/features/irrigation/irrigation.dart';
+import 'package:agrimind/features/notifications/notifications.dart';
 import 'package:agrimind/features/prices/prices.dart';
 import 'package:agrimind/features/quota/quota.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +30,29 @@ class FakeSessionController extends SessionController {
 
   @override
   Future<void> signOut() async => state = const AsyncData(Unauthenticated());
+
+  final List<Map<String, Object?>> profileUpdates = [];
+
+  @override
+  Future<Result<AppUser>> updateProfile(Map<String, Object?> changes) async {
+    profileUpdates.add(changes);
+    final u = (state.value! as Authenticated).user;
+    final next = AppUser(
+      username: u.username,
+      name: u.name,
+      role: u.role,
+      mustChangePassword: u.mustChangePassword,
+      farmerAddress: u.farmerAddress,
+      language: changes.containsKey('preferred_language')
+          ? AppLanguage.parse(changes['preferred_language'] as String?)
+          : u.language,
+      quietHoursStart:
+          changes.containsKey('quiet_hours_start') ? changes['quiet_hours_start'] as int? : u.quietHoursStart,
+      quietHoursEnd: changes.containsKey('quiet_hours_end') ? changes['quiet_hours_end'] as int? : u.quietHoursEnd,
+    );
+    state = AsyncData(Authenticated(next));
+    return Success(next);
+  }
 }
 
 const demoFarmer = AppUser(
@@ -49,6 +74,8 @@ Future<void> pumpApp(
   PumpRepository? pumpRepository,
   PricesRepository? pricesRepository,
   AssistantRepository? assistantRepository,
+  NotificationsRepository? notificationsRepository,
+  FakeSessionController? sessionController,
   DateTime? now,
   List<Override> overrides = const [],
 }) async {
@@ -63,7 +90,7 @@ Future<void> pumpApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        sessionProvider.overrideWith(() => FakeSessionController(session)),
+        sessionProvider.overrideWith(() => sessionController ?? FakeSessionController(session)),
         connectivityStatusProvider.overrideWith((ref) => Stream.value(online)),
         fieldsRepositoryProvider.overrideWithValue(fieldsRepository ?? FakeFieldsRepository()),
         irrigationRepositoryProvider.overrideWithValue(irrigationRepository ?? FakeIrrigationRepository()),
@@ -73,6 +100,7 @@ Future<void> pumpApp(
         pumpRepositoryProvider.overrideWithValue(pumpRepository ?? FakePumpRepository()),
         fertilizerRepositoryProvider.overrideWithValue(FakeFertilizerRepository()),
         assistantRepositoryProvider.overrideWithValue(assistantRepository ?? FakeAssistantRepository()),
+        notificationsRepositoryProvider.overrideWithValue(notificationsRepository ?? FakeNotificationsRepository()),
         ...overrides,
       ],
       retry: (_, __) => null,

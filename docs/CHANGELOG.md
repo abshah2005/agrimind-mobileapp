@@ -17,6 +17,13 @@ Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mo
   outage. The Pump screen polls `GET /system/status`; while the worker is stopped it shows
   "Automatic irrigation is paused" and disables Start (Stop keeps working). Home shows the
   reading's own time as "Updated 5 min ago".
+- **Note 0003, notifications inbox and language:** `UserOut.preferred_language` (default Roman
+  Urdu) is parsed and stored with the user. New `features/notifications/`: a bell with the unread
+  count on Home (polled every 30 s and on app resume), the inbox (design M-Notifs: All / Unread,
+  Today / Earlier, older pages by cursor, mark all read; Urdu script right to left), and
+  notification settings (M-NSettings: language via `PATCH /auth/me`, which refetches the inbox,
+  and per-kind switches with locked kinds shown on). A tap marks the notice read and opens its
+  screen (field, pump, quota, prices or account), selecting the field or crop first.
 
 ## 0.1.0 (unreleased)
 

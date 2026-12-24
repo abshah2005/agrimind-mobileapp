@@ -10,6 +10,9 @@ extension UserDtoMapper on UserDto {
         role: UserRole.parse(role),
         mustChangePassword: mustChangePassword,
         farmerAddress: farmerAddress,
+        language: AppLanguage.parse(preferredLanguage),
+        quietHoursStart: quietHoursStart,
+        quietHoursEnd: quietHoursEnd,
       );
 }
 
@@ -20,6 +23,9 @@ extension AppUserMapper on AppUser {
         role: role.name,
         mustChangePassword: mustChangePassword,
         farmerAddress: farmerAddress,
+        preferredLanguage: language.code,
+        quietHoursStart: quietHoursStart,
+        quietHoursEnd: quietHoursEnd,
       );
 }
 

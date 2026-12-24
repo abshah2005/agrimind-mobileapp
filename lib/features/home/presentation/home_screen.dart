@@ -9,6 +9,7 @@ import '../../../core/time/day_key.dart';
 import '../../../core/ui/ui.dart';
 import '../../fields/fields.dart';
 import '../../irrigation/irrigation.dart';
+import '../../notifications/notifications.dart';
 import '../../prices/prices.dart';
 import '../../pump/pump.dart';
 import '../../quota/quota.dart';
@@ -44,6 +45,7 @@ class HomeScreen extends ConsumerWidget {
     return AppScreen(
       title: 'Your farm today',
       subtitle: today.longLabel,
+      actions: const [NotificationsBell()],
       below: const FieldSwitcher(),
       onRefresh: () => _refresh(ref, field),
       body: AsyncStateSwitcher(

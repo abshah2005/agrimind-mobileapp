@@ -55,6 +55,15 @@ class SessionController extends AsyncNotifier<SessionState> {
     return result;
   }
 
+  /// `PATCH /auth/me` (language, quiet hours). The new profile replaces the session's user.
+  Future<Result<AppUser>> updateProfile(Map<String, Object?> changes) async {
+    final result = await _repo.updateMe(changes);
+    if (result case Success(:final data)) {
+      if (ref.mounted && state.value is Authenticated) state = AsyncData(Authenticated(data));
+    }
+    return result;
+  }
+
   Future<void> signOut() => _end(null);
 
   Future<void> _end(String? reason) async {

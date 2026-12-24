@@ -9,6 +9,7 @@ import '../../../core/format/fmt.dart';
 import '../../assistant/assistant.dart';
 import '../../auth/auth.dart';
 import '../../fields/fields.dart';
+import '../../notifications/notifications.dart';
 import '../../quota/quota.dart';
 import '../more_routes.dart';
 import 'widgets/menu_row.dart';
@@ -137,6 +138,13 @@ class MoreScreen extends ConsumerWidget {
                     subtitle: 'Use the phone\'s light or dark setting',
                     onTap: () => ref.read(themeModeProvider.notifier).set(ThemeMode.system),
                   ),
+                MenuRow(
+                  icon: AppIcons.bell,
+                  title: 'Notifications',
+                  subtitle: 'Language and which alerts you get',
+                  onTap: () => context.go(NotificationsRoutes.settings),
+                  showChevron: true,
+                ),
                 MenuRow(
                   icon: Icons.devices_rounded,
                   title: 'Signed-in devices',

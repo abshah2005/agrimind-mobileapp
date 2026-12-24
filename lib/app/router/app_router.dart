@@ -9,6 +9,7 @@ import '../../features/fields/fields.dart';
 import '../../features/home/home.dart';
 import '../../features/irrigation/irrigation.dart';
 import '../../features/more/more.dart';
+import '../../features/notifications/notifications.dart';
 import '../../features/prices/prices.dart';
 import '../../features/pump/pump.dart';
 import '../../features/quota/quota.dart';
@@ -93,7 +94,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: HomeRoutes.root, pageBuilder: (_, s) => AppPages.fadeThrough(s, const HomeScreen())),
+            GoRoute(
+              path: HomeRoutes.root,
+              pageBuilder: (_, s) => AppPages.fadeThrough(s, const HomeScreen()),
+              routes: [
+                GoRoute(
+                  path: NotificationsRoutes.inboxSegment,
+                  pageBuilder: (_, s) => AppPages.sharedAxis(s, const NotificationsScreen()),
+                  routes: [
+                    GoRoute(
+                      path: NotificationsRoutes.settingsSegment,
+                      pageBuilder: (_, s) => AppPages.sharedAxis(s, const NotificationSettingsScreen()),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
