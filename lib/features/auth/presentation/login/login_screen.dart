@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/design/tokens.dart';
+import '../../../../core/network/dio_provider.dart';
+import '../../../../core/network/server_wake.dart';
 import '../../../../core/ui/ui.dart';
 import '../../../../core/validation/validators.dart';
 import '../../application/session_providers.dart';
@@ -20,9 +25,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _username = TextEditingController();
   final _password = TextEditingController();
+  Timer? _wakeHintTimer;
+  bool _showWakeHint = false;
+
+  @override
+  void initState() {
+    super.initState();
+    wakeServer(ref.read(sessionDioProvider));
+  }
 
   @override
   void dispose() {
+    _wakeHintTimer?.cancel();
     _username.dispose();
     _password.dispose();
     super.dispose();
@@ -31,6 +45,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void _submit() {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (AppConfig.serverMaySleep) {
+      _wakeHintTimer?.cancel();
+      _wakeHintTimer = Timer(AppConfig.wakeUpHintAfter, () {
+        if (mounted && ref.read(loginViewModelProvider).isBusy) setState(() => _showWakeHint = true);
+      });
+    }
     ref.read(loginViewModelProvider.notifier).signIn(username: _username.text, password: _password.text);
   }
 
@@ -124,6 +144,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   size: AppButtonSize.large,
                                   expand: true,
                                 ),
+                                if (_showWakeHint && state.isBusy) ...[
+                                  SizedBox(height: space.s3),
+                                  Semantics(
+                                    liveRegion: true,
+                                    child: Text(
+                                      'Waking the server up. After a quiet spell the first sign-in can take up to a minute.',
+                                      textAlign: TextAlign.center,
+                                      style: context.type.bodySm.copyWith(color: context.colors.textSecondary),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

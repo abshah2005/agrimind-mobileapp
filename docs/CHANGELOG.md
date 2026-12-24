@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1: the deployed backend
+
+- Prod builds call the Render API, `https://agrimind-abdullah-api.onrender.com` (backend branch
+  `test-deployment`, `render.yaml`). The local debug APK still calls `http://10.0.2.2:8000`.
+- The free Render API sleeps after 15 idle minutes (`SERVER_MAY_SLEEP`): prod timeouts allow a
+  one-minute cold start, the sign-in screen wakes the server as it opens, and a slow sign-in says
+  "Waking the server up …".
+
 ## 0.2.0: backend catch-up, mobile notes 0001 to 0006
 
 Backend `refactor/backend-architecture` at e5d61e8. Notes from the backend's `mobile-changes/`.

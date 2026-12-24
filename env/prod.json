@@ -1,4 +1,5 @@
 {
   "APP_ENV": "prod",
-  "API_BASE_URL": "https://api.agrimind.example"
+  "API_BASE_URL": "https://agrimind-abdullah-api.onrender.com",
+  "SERVER_MAY_SLEEP": true
 }

@@ -17,7 +17,6 @@ migrate_working_dir/
 *.ipr
 *.iws
 .idea/
-.vscode/*
 !.vscode/launch.json
 
 # Flutter/Dart/Pub related
@@ -52,3 +51,5 @@ key.properties
 # Never in the app or this repository. google-services.json (client config) is committed.
 *firebase-adminsdk*.json
 *service-account*.json
+config.bat
+node_modules

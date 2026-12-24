@@ -6,7 +6,7 @@ publish_to: 'none'
 # Bump the semantic part by hand for each release (see docs/RELEASES.md).
 # CI overrides the build number with the workflow run number, so every APK has a unique,
 # increasing versionCode and can be installed over the previous one.
-version: 0.2.0+1
+version: 0.2.1+1
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
