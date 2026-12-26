@@ -1,0 +1,20 @@
+# Fails any push or pull request whose tree holds the malware that rewrote this repository's branches.
+# GitHub emails the repository owner when a run fails. Only Python's standard library and git are used.
+name: supply-chain
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for known malware
+        run: python3 tool/check_supply_chain.py
